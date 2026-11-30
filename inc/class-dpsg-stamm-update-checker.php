@@ -4,14 +4,16 @@
  *
  * Funktionsweise:
  *  1. Prüft einmal alle 6 Stunden via GitHub API ob eine neuere Version
- *     unter ahobitt/dpsg-stamm als Release verfügbar ist.
+ *     unter dpsg-dev/dpsg-stamm als Release verfügbar ist.
  *  2. Zeigt den WP-Standard-Update-Hinweis unter Design → Themes an.
  *  3. Ermöglicht automatisches 1-Klick-Update direkt aus dem WP-Admin.
  *
  * Voraussetzungen auf GitHub-Seite:
  *  - Release-Tag im Format "v1.1.0" (mit v-Prefix)
  *  - Am Release eine ZIP-Datei angehängt deren Name mit "dpsg-stamm" beginnt
- *    und auf ".zip" endet, z.B. "dpsg-stamm-theme.zip"
+ *    und auf ".zip" endet, z.B. "dpsg-stamm-theme.zip". Die ZIP muss den
+ *    Ordner "dpsg-stamm-theme/" enthalten (nicht die Dateien direkt im
+ *    Wurzelverzeichnis), sonst landet das Update in einem falschen Ordner.
  *    (ohne dieses Asset fällt der Checker auf den GitHub-Zipball zurück,
  *    der eine falsche Verzeichnisstruktur hat und nicht als WP-Update erkannt wird)
  *
@@ -29,10 +31,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 class DPSG_Stamm_Update_Checker {
 
 	/** GitHub repository: "owner/repo" */
-	const REPO = 'ahobitt/dpsg-stamm';
+	const REPO = 'dpsg-dev/dpsg-stamm';
 
-	/** WordPress-Theme-Slug (= Ordnername des Themes) */
-	const SLUG = 'dpsg-stamm';
+	/**
+	 * WordPress-Theme-Slug (= Ordnername des Themes, i.d.R. "dpsg-stamm-theme").
+	 * Wird aus dem tatsächlichen Ordner ermittelt, damit der Checker auch
+	 * funktioniert, wenn das Theme in einem anders benannten Ordner liegt.
+	 *
+	 * @return string
+	 */
+	public static function slug() {
+		return basename( dirname( __DIR__ ) );
+	}
 
 	/** Transient-Key für den gecachten Release-Stand */
 	const TRANSIENT = 'dpsg_stamm_github_release';
@@ -65,7 +75,7 @@ class DPSG_Stamm_Update_Checker {
 		}
 
 		$release   = self::get_latest_release();
-		$installed = wp_get_theme( self::SLUG )->get( 'Version' );
+		$installed = wp_get_theme( self::slug() )->get( 'Version' );
 
 		if ( ! $release || ! $installed ) {
 			return $transient;
@@ -73,8 +83,8 @@ class DPSG_Stamm_Update_Checker {
 
 		if ( version_compare( $installed, $release['version'], '<' ) ) {
 			// Neuere Version verfügbar → Update-Eintrag setzen.
-			$transient->response[ self::SLUG ] = array(
-				'theme'        => self::SLUG,
+			$transient->response[ self::slug() ] = array(
+				'theme'        => self::slug(),
 				'new_version'  => $release['version'],
 				'url'          => $release['html_url'],
 				'package'      => $release['zip_url'],
@@ -83,8 +93,8 @@ class DPSG_Stamm_Update_Checker {
 			);
 		} else {
 			// Aktuell → no_update-Liste pflegen (für korrekte WP-Admin-Anzeige).
-			$transient->no_update[ self::SLUG ] = array(
-				'theme'       => self::SLUG,
+			$transient->no_update[ self::slug() ] = array(
+				'theme'       => self::slug(),
 				'new_version' => $installed,
 				'url'         => 'https://github.com/' . self::REPO,
 				'package'     => '',
@@ -107,7 +117,7 @@ class DPSG_Stamm_Update_Checker {
 		if ( 'theme_information' !== $action ) {
 			return $result;
 		}
-		if ( empty( $args->slug ) || $args->slug !== self::SLUG ) {
+		if ( empty( $args->slug ) || $args->slug !== self::slug() ) {
 			return $result;
 		}
 
@@ -118,7 +128,7 @@ class DPSG_Stamm_Update_Checker {
 
 		return (object) array(
 			'name'          => 'DPSG Stamm',
-			'slug'          => self::SLUG,
+			'slug'          => self::slug(),
 			'version'       => $release['version'],
 			'author'        => 'ahobitt',
 			'homepage'      => 'https://github.com/' . self::REPO,
@@ -163,7 +173,7 @@ class DPSG_Stamm_Update_Checker {
 				'timeout' => 8,
 				'headers' => array(
 					'Accept'     => 'application/vnd.github+json',
-					'User-Agent' => 'dpsg-stamm-theme/' . wp_get_theme( self::SLUG )->get( 'Version' ),
+					'User-Agent' => 'dpsg-stamm-theme/' . wp_get_theme( self::slug() )->get( 'Version' ),
 				),
 			)
 		);

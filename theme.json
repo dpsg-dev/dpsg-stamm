@@ -54,5 +54,12 @@
 			"link":   { "color": { "text": "var(--wp--preset--color--dpsg-blau)" } },
 			"button": { "color": { "background": "var(--wp--preset--color--dpsg-rot)", "text": "var(--wp--preset--color--white)" }, "border": { "radius": "0px" } }
 		}
-	}
+	},
+	"customTemplates": [
+		{ "name": "page-no-title",       "title": "Seite ohne Titel",         "postTypes": [ "page" ] },
+		{ "name": "page-with-sidebar",   "title": "Seite mit Seitenleiste",   "postTypes": [ "page" ] },
+		{ "name": "page-wide",           "title": "Seite mit breitem Bild",   "postTypes": [ "page" ] },
+		{ "name": "single-with-sidebar", "title": "Beitrag mit Seitenleiste", "postTypes": [ "post" ] },
+		{ "name": "dpsg-startseite",     "title": "Startseite (volle Breite, ohne Titel)", "postTypes": [ "page" ] }
+	]
 }

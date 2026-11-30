@@ -211,9 +211,10 @@ function dpsg_stamm_setup_default_pages() {
 				. '<!-- wp:paragraph --><p>Die Nutzung unserer Webseite ist in der Regel ohne Angabe personenbezogener Daten möglich.</p><!-- /wp:paragraph -->',
 		),
 		'startseite' => array(
-			'title'  => 'Startseite',
-			'status' => 'publish',
-			'content' => '<!-- wp:pattern {"slug":"dpsg-stamm/front-page"} /-->',
+			'title'    => 'Startseite',
+			'status'   => 'publish',
+			'template' => 'dpsg-startseite',
+			'content'  => '<!-- wp:pattern {"slug":"dpsg-stamm/front-page"} /-->',
 		),
 		'unser-stamm' => array(
 			'title'  => 'Unser Stamm',
@@ -265,6 +266,9 @@ function dpsg_stamm_setup_default_pages() {
 			) );
 			if ( $id && ! is_wp_error( $id ) ) {
 				$page_ids[ $slug ] = $id;
+				if ( ! empty( $data['template'] ) ) {
+					update_post_meta( $id, '_wp_page_template', $data['template'] );
+				}
 			}
 		}
 	}
@@ -409,6 +413,39 @@ function dpsg_stamm_admin_notice() {
 	}
 }
 add_action( 'admin_notices', 'dpsg_stamm_admin_notice' );
+
+// ---------------------------------------------------------------------------
+// 7. MIGRATION (v1.1.2): STARTSEITE ZEIGT DEN SEITENINHALT
+// ---------------------------------------------------------------------------
+
+/**
+ * Bis v1.1.1 hat templates/front-page.html immer das Beispiel-Pattern
+ * ausgegeben, sodass Änderungen an der Startseite nie sichtbar wurden.
+ * Seit v1.1.2 zeigt die Startseite den Inhalt der Seite, die unter
+ * „Einstellungen → Lesen“ gewählt ist.
+ *
+ * Damit bestehende Installationen optisch gleich bleiben (volle Breite,
+ * kein Seitentitel), bekommt die aktuelle Startseite einmalig das Template
+ * „dpsg-startseite“ – aber nur, wenn dort noch kein Template gewählt ist.
+ */
+function dpsg_stamm_migrate_front_page_template() {
+	if ( (int) get_option( 'dpsg_stamm_migration_version', 0 ) >= 1 ) {
+		return;
+	}
+
+	if ( 'page' === get_option( 'show_on_front' ) ) {
+		$front_id = (int) get_option( 'page_on_front' );
+		if ( $front_id && 'page' === get_post_type( $front_id ) ) {
+			$template = get_post_meta( $front_id, '_wp_page_template', true );
+			if ( empty( $template ) || 'default' === $template ) {
+				update_post_meta( $front_id, '_wp_page_template', 'dpsg-startseite' );
+			}
+		}
+	}
+
+	update_option( 'dpsg_stamm_migration_version', 1 );
+}
+add_action( 'init', 'dpsg_stamm_migrate_front_page_template' );
 
 /**
  * Logo: absoluten src-Pfad und korrekten home_url-Link setzen.

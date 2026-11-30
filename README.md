@@ -25,9 +25,9 @@ Ein datenschutzkonformes und barrierefreies WordPress Block-Child-Theme für DPS
 
 ## Funktionen
 
-- **Lokale Schriften (Roboto)** – keine externen Google Fonts-Anfragen, DSGVO-konform
+- **Lokale Schriften (Arvo & Lato)** – keine externen Google Fonts-Anfragen, DSGVO-konform
 - **Emojis deaktiviert** – verhindert externe Anfragen an `s.w.org`
-- **DPSG-Farbpalette** – DPSG Blau (`#003056`) und DPSG Rot (`#e02030`) als Theme-Presets
+- **DPSG-Farbpalette** – DPSG Blau (`#003056`), DPSG Rot (`#810a1a`) und die weiteren CI-Farben als Theme-Presets
 - **Block Patterns** – vorgefertigte Inhaltsmuster für Startseite, Leitungsteam, Termine, FAQ, Downloads und Schutzkonzept
 - **Fallback-Beitragsbild** – bei fehlendem Featured Image wird automatisch ein Platzhalterbild eingeblendet
 - **Setup-Assistent** – optionale Beispielinhalte bei Aktivierung (mit Nonce-Schutz)
@@ -39,12 +39,19 @@ Nach der Aktivierung das DPSG-Logo über *Design → Editor → Seite* im Header
 1. Im Block Editor: Header anklicken → Logo-Block auswählen → Bild hochladen oder aus der Mediathek wählen.
 2. Empfohlene Datei: `assets/images/logo.svg` (im Theme-Ordner enthalten, kann über die Mediathek hochgeladen werden).
 
+## Startseite bearbeiten
+
+Die Startseite zeigt den Inhalt der Seite, die unter *Einstellungen → Lesen → Deine Homepage zeigt → Eine statische Seite* ausgewählt ist. Der Setup-Assistent legt dafür die Seite „Startseite“ an und befüllt sie mit dem Startseiten-Pattern.
+
+1. Gehe zu *Seiten → Startseite* und bearbeite die Inhalte wie jede andere Seite.
+2. Die Startseite nutzt das Template „Startseite (volle Breite, ohne Titel)“, damit das Hero-Bild über die volle Breite geht und kein Seitentitel erscheint. Das Template kann in der Seitenleiste des Editors unter *Template* auch für andere Seiten gewählt werden.
+
 ## Navigation einrichten
 
-Die Header- und Footer-Navigation sind bewusst leer vorinstalliert, damit keine falschen Verlinkungen entstehen.
+Der Setup-Assistent legt eine Header- und eine Footer-Navigation mit den Beispielseiten an. Wer ohne Beispielinhalte startet oder die Navigation ändern möchte:
 
 1. Gehe zu *Design → Editor → Navigation*.
-2. Lege eine neue Navigation an und verlinke deine Seiten.
+2. Bearbeite die vorhandene Navigation oder lege eine neue an und verlinke deine Seiten.
 3. Die Navigation erscheint automatisch im Header und Footer.
 
 ## Inhalte anpassen
@@ -68,7 +75,8 @@ Weitere Informationen zur Markenpolitik der DPSG: https://dpsg.de
 
 | Asset | Lizenz | Quelle |
 |---|---|---|
-| Roboto (Regular & Bold) | Apache License 2.0 | Google Fonts / lokal eingebunden |
+| Arvo (Regular & Bold) | SIL Open Font License 1.1 | Google Fonts / lokal eingebunden |
+| Lato (Regular & Bold) | SIL Open Font License 1.1 | Google Fonts / lokal eingebunden |
 | Platzhalterfotografien (`placeholder-*.jpg`) | Bitte vor Veröffentlichung durch eigene Fotos ersetzen | — |
 
 ## Autor
