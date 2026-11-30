@@ -13,9 +13,16 @@
  *  - Am Release eine ZIP-Datei angehängt deren Name mit "dpsg-stamm" beginnt
  *    und auf ".zip" endet, z.B. "dpsg-stamm-theme.zip". Die ZIP muss den
  *    Ordner "dpsg-stamm-theme/" enthalten (nicht die Dateien direkt im
- *    Wurzelverzeichnis), sonst landet das Update in einem falschen Ordner.
- *    (ohne dieses Asset fällt der Checker auf den GitHub-Zipball zurück,
- *    der eine falsche Verzeichnisstruktur hat und nicht als WP-Update erkannt wird)
+ *    Wurzelverzeichnis). Ohne dieses Asset fällt der Checker auf den
+ *    GitHub-Zipball zurück (Ordner "dpsg-dev-dpsg-stamm-<hash>").
+ *  - Seit v1.1.4 benennt fix_source_dir() den entpackten Ordner in jedem Fall
+ *    in den Ordnernamen des installierten Themes um. Bis v1.1.3 hat WordPress
+ *    bei einem falschen Ordnernamen das Theme in einen neuen Ordner installiert
+ *    und die Website darauf umgeschaltet; alle Anpassungen aus dem
+ *    Website-Editor waren danach weg.
+ *
+ * Cache leeren: Dashboard → Aktualisierungen → „Erneut prüfen“ fragt auch
+ * GitHub neu ab (siehe flush_on_force_check()).
  *
  * Keine personenbezogenen Daten werden an GitHub übermittelt.
  * GitHub erhält nur eine anonyme GET-Anfrage an die öffentliche API.
@@ -59,6 +66,8 @@ class DPSG_Stamm_Update_Checker {
 	public static function register() {
 		add_filter( 'site_transient_update_themes', array( __CLASS__, 'inject_update' ) );
 		add_filter( 'themes_api',                   array( __CLASS__, 'themes_api'    ), 10, 3 );
+		add_filter( 'upgrader_source_selection',    array( __CLASS__, 'fix_source_dir' ), 10, 4 );
+		add_action( 'load-update-core.php',         array( __CLASS__, 'flush_on_force_check' ) );
 	}
 
 	/**
@@ -81,14 +90,14 @@ class DPSG_Stamm_Update_Checker {
 			return $transient;
 		}
 
-		if ( version_compare( $installed, $release['version'], '<' ) ) {
+		if ( version_compare( $installed, $release['version'], '<' ) && ! empty( $release['zip_url'] ) ) {
 			// Neuere Version verfügbar → Update-Eintrag setzen.
 			$transient->response[ self::slug() ] = array(
 				'theme'        => self::slug(),
 				'new_version'  => $release['version'],
 				'url'          => $release['html_url'],
 				'package'      => $release['zip_url'],
-				'requires'     => '6.2',
+				'requires'     => '6.6',
 				'requires_php' => '7.4',
 			);
 		} else {
@@ -130,7 +139,7 @@ class DPSG_Stamm_Update_Checker {
 			'name'          => 'DPSG Stamm',
 			'slug'          => self::slug(),
 			'version'       => $release['version'],
-			'author'        => 'ahobitt',
+			'author'        => wp_get_theme( self::slug() )->get( 'Author' ),
 			'homepage'      => 'https://github.com/' . self::REPO,
 			'download_link' => $release['zip_url'],
 			'sections'      => array(
@@ -140,6 +149,71 @@ class DPSG_Stamm_Update_Checker {
 					: '<p>' . esc_html__( 'Keine Release-Notes verfügbar.', 'dpsg-stamm' ) . '</p>',
 			),
 		);
+	}
+
+	/**
+	 * Entpackten Ordner eines Theme-Pakets in den Ordnernamen des installierten
+	 * Themes umbenennen.
+	 *
+	 * Greift bei Updates dieses Themes (Update-Checker, 1-Klick, Auto-Update)
+	 * und beim manuellen Hochladen eines Pakets, dessen style.css den Namen
+	 * „DPSG Stamm“ trägt. So landet auch ein GitHub-Zipball oder eine falsch
+	 * gepackte ZIP im richtigen Ordner und die Website bleibt auf demselben
+	 * Theme (inkl. aller Anpassungen aus dem Website-Editor).
+	 *
+	 * @param  string|WP_Error $source         Entpackter Quellordner.
+	 * @param  string          $remote_source  Arbeitsordner des Upgraders.
+	 * @param  WP_Upgrader     $upgrader       Upgrader-Instanz.
+	 * @param  array           $hook_extra     Zusatzinfos (theme, type, action).
+	 * @return string|WP_Error
+	 */
+	public static function fix_source_dir( $source, $remote_source, $upgrader, $hook_extra = array() ) {
+		global $wp_filesystem;
+
+		if ( is_wp_error( $source ) || ! $wp_filesystem ) {
+			return $source;
+		}
+
+		$slug      = self::slug();
+		$is_update = isset( $hook_extra['theme'] ) && $slug === $hook_extra['theme'];
+		$is_upload = ! $is_update
+			&& isset( $hook_extra['type'], $hook_extra['action'] )
+			&& 'theme' === $hook_extra['type']
+			&& 'install' === $hook_extra['action']
+			&& self::is_own_package( $source );
+
+		if ( ! $is_update && ! $is_upload ) {
+			return $source;
+		}
+
+		$target = trailingslashit( $remote_source ) . $slug;
+		if ( untrailingslashit( $source ) === $target ) {
+			return $source;
+		}
+
+		if ( ! $wp_filesystem->move( untrailingslashit( $source ), $target, true ) ) {
+			return new WP_Error(
+				'dpsg_stamm_rename_failed',
+				__( 'Das Theme-Paket konnte nicht in den richtigen Ordner verschoben werden.', 'dpsg-stamm' )
+			);
+		}
+
+		return trailingslashit( $target );
+	}
+
+	/**
+	 * Prüft, ob ein entpacktes Paket dieses Theme enthält.
+	 *
+	 * @param  string $source  Entpackter Quellordner.
+	 * @return bool
+	 */
+	private static function is_own_package( $source ) {
+		$style = trailingslashit( $source ) . 'style.css';
+		if ( ! file_exists( $style ) ) {
+			return false;
+		}
+		$data = get_file_data( $style, array( 'Name' => 'Theme Name' ) );
+		return 'DPSG Stamm' === $data['Name'];
 	}
 
 	/**
@@ -224,33 +298,26 @@ class DPSG_Stamm_Update_Checker {
 	 * Transient manuell leeren – nützlich nach dem Veröffentlichen eines neuen
 	 * Releases, damit WP den Update sofort anzeigt ohne 6h Wartezeit.
 	 *
-	 * Aufruf per WP-CLI:
-	 *   wp eval "DPSG_Stamm_Update_Checker::flush_cache();"
-	 *
-	 * Oder als URL-Parameter für Admins:
-	 *   Aufruf via dpsg_stamm_flush_update_cache() unten.
+	 * Im Backend: Dashboard → Aktualisierungen → „Erneut prüfen“.
+	 * Per WP-CLI:  wp eval "DPSG_Stamm_Update_Checker::flush_cache();"
 	 */
 	public static function flush_cache() {
 		delete_transient( self::TRANSIENT );
+	}
+
+	/**
+	 * „Erneut prüfen“ unter Dashboard → Aktualisierungen (update-core.php?force-check=1)
+	 * leert auch den GitHub-Cache. Ersetzt den Parameter ?dpsg_flush_update_cache=1
+	 * aus v1.1.0–1.1.3, der einen Nonce verlangte, den nirgends ein Link erzeugte.
+	 */
+	public static function flush_on_force_check() {
+		// Nur lesend ausgewertet; WordPress verlangt für „Erneut prüfen“ selbst keinen Nonce.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! empty( $_GET['force-check'] ) && current_user_can( 'update_themes' ) ) {
+			self::flush_cache();
+		}
 	}
 }
 
 // Checker registrieren.
 DPSG_Stamm_Update_Checker::register();
-
-/**
- * Admin-seitige Cache-Leerung via ?dpsg_flush_update_cache=1 (nur für Admins).
- * Nützlich direkt nach einem neuen Release: einmal aufrufen, dann zeigt
- * WP den Update-Hinweis sofort anstatt bis zu 6h zu warten.
- */
-add_action( 'admin_init', function () {
-	if (
-		isset( $_GET['dpsg_flush_update_cache'] ) &&
-		current_user_can( 'manage_options' ) &&
-		check_admin_referer( 'dpsg_flush_cache' )
-	) {
-		DPSG_Stamm_Update_Checker::flush_cache();
-		wp_redirect( remove_query_arg( array( 'dpsg_flush_update_cache', '_wpnonce' ) ) );
-		exit;
-	}
-} );

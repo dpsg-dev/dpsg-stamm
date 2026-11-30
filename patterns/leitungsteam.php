@@ -46,7 +46,7 @@
 <!-- wp:column -->
 <div class="wp-block-column">
 <!-- wp:image {"align":"center","width":"200px","style":{"border":{"radius":"50%"}}} -->
-<figure class="wp-block-image aligncenter is-resized has-custom-border"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-6.jpg' ); ?>" alt="Kurat" style="border-radius:50%;width:200px;object-fit:cover;aspect-ratio:1/1"/></figure>
+<figure class="wp-block-image aligncenter is-resized has-custom-border"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-6.jpg' ); ?>" alt="Julia Meyer" style="border-radius:50%;width:200px;object-fit:cover;aspect-ratio:1/1"/></figure>
 <!-- /wp:image -->
 <!-- wp:heading {"textAlign":"center","level":3} -->
 <h3 class="wp-block-heading has-text-align-center">Julia Meyer</h3>

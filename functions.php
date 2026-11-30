@@ -25,6 +25,10 @@ function dpsg_stamm_inject_asset_vars() {
 	// Das Header-Logo wird hier bewusst NICHT per CSS gesetzt (bis v1.1.2 per
 	// "content: url(...)"), denn das hat jedes eigene Logo überdeckt.
 	// Siehe dpsg_stamm_logo_home_link().
+	//
+	// Das Footer-Hintergrundbild kommt seit v1.1.4 aus dem Cover-Block in
+	// patterns/footer.php. Die Klasse .dpsg-footer-cover gibt es nur noch in
+	// Footern, die vor v1.1.4 im Website-Editor gespeichert wurden.
 	$footer_bg = esc_url( get_stylesheet_directory_uri() . '/assets/images/footer_background.jpg' );
 	$css = "
 		:root {
@@ -69,111 +73,78 @@ function dpsg_stamm_fallback_thumbnail( $html, $post_id, $post_thumbnail_id, $si
 add_filter( 'post_thumbnail_html', 'dpsg_stamm_fallback_thumbnail', 10, 5 );
 
 // ---------------------------------------------------------------------------
-// 4. WRITE NAV REFS INTO TEMPLATE-PART FILES
+// 4. NAVIGATIONEN IN HEADER UND FOOTER
 // ---------------------------------------------------------------------------
 
 /**
- * After setup, write the wp_navigation ref IDs directly into the template-part
- * .html files. This is the only approach that works reliably across all
- * WordPress block-rendering paths (including mobile, caching plugins, REST).
+ * ID eines beim Setup angelegten Menüs, sofern es noch veröffentlicht ist.
  *
- * Runs once on admin_init after setup, then never again (guarded by a check
- * for whether the file already contains the correct ref).
+ * @param  string $option  Name der Option (dpsg_stamm_header_nav_id / _footer_nav_id).
+ * @return int             Menü-ID oder 0.
  */
-function dpsg_stamm_write_nav_refs_to_files() {
-	$header_id = (int) get_option( 'dpsg_stamm_header_nav_id', 0 );
-	$footer_id = (int) get_option( 'dpsg_stamm_footer_nav_id', 0 );
-
-	if ( ! $header_id && ! $footer_id ) {
-		return;
+function dpsg_stamm_valid_nav_id( $option ) {
+	$id = (int) get_option( $option, 0 );
+	if ( $id && 'wp_navigation' === get_post_type( $id ) && 'publish' === get_post_status( $id ) ) {
+		return $id;
 	}
-
-	$parts = array(
-		'header' => array( 'id' => $header_id, 'file' => get_stylesheet_directory() . '/parts/header.html' ),
-		'footer' => array( 'id' => $footer_id, 'file' => get_stylesheet_directory() . '/parts/footer.html' ),
-	);
-
-	foreach ( $parts as $part ) {
-		$file = $part['file'];
-		$id   = $part['id'];
-
-		if ( ! $id || ! file_exists( $file ) || ! is_writable( $file ) ) {
-			continue;
-		}
-
-		$content = file_get_contents( $file );
-
-		// Already has this exact ref → skip.
-		if ( strpos( $content, '"ref":' . $id ) !== false ) {
-			continue;
-		}
-
-		// Replace the first wp:navigation block (with or without existing attrs)
-		// with one that has the correct ref. We use a simple string replacement
-		// to avoid regex delimiter issues.
-		$new_content = dpsg_stamm_replace_first_nav_block( $content, $id );
-
-		if ( $new_content !== $content ) {
-			file_put_contents( $file, $new_content );
-
-			// Clear the block template cache so WordPress picks up the change.
-			if ( function_exists( 'wp_cache_delete' ) ) {
-				wp_cache_delete( 'template_part_' . basename( $file, '.html' ), 'theme_blocks' );
-			}
-			// Also clear the full WP object cache for this template part.
-			WP_Block_Templates_Registry::get_instance(); // ensure registry is loaded
-		}
-	}
+	return 0;
 }
-add_action( 'admin_init', 'dpsg_stamm_write_nav_refs_to_files' );
 
 /**
- * Replace the first occurrence of a wp:navigation block in $content with
- * a version that carries the given $ref ID.
- * Uses simple string scanning to avoid regex delimiter/escaping issues.
+ * Block-Markup eines Navigationsblocks für patterns/header.php und footer.php.
  *
- * @param  string $content  Raw HTML of the template part.
- * @param  int    $ref      wp_navigation post ID.
- * @return string           Modified content.
+ * Bis v1.1.3 wurde die Menü-ID per admin_init in parts/header.html und
+ * parts/footer.html geschrieben. Jedes Theme-Update hat das überschrieben, und
+ * bis zum nächsten Backend-Aufruf zeigte der Header das Footer-Menü. Seit
+ * v1.1.4 setzen die Patterns die ID bei jedem Aufruf aus der Option.
+ * Ohne gültiges Menü bleibt "ref" weg und WordPress nutzt sein Fallback-Menü.
+ *
+ * @param  string $option  Option mit der Menü-ID.
+ * @param  array  $attrs   Weitere Block-Attribute.
+ * @return string          Block-Kommentar <!-- wp:navigation {...} /-->.
  */
-function dpsg_stamm_replace_first_nav_block( $content, $ref ) {
-	$open  = '<!-- wp:navigation';
-	$close = '/-->';
-
-	$start = strpos( $content, $open );
-	if ( $start === false ) {
-		return $content;
+function dpsg_stamm_navigation_block( $option, array $attrs ) {
+	$ref = dpsg_stamm_valid_nav_id( $option );
+	if ( $ref ) {
+		$attrs = array( 'ref' => $ref ) + $attrs;
 	}
-
-	$end = strpos( $content, $close, $start );
-	if ( $end === false ) {
-		return $content;
-	}
-
-	$end += strlen( $close );
-
-	// Extract the existing block so we can preserve layout/style attrs.
-	$old_block = substr( $content, $start, $end - $start );
-
-	// Parse existing attrs JSON (the part between "wp:navigation" and "}")
-	$attrs_raw = trim( substr( $old_block, strlen( $open ), strrpos( $old_block, $close ) - strlen( $open ) ) );
-	$attrs_raw = trim( $attrs_raw, " \t\n\r/" ); // strip leading/trailing whitespace and self-close slash
-
-	$attrs = array();
-	if ( $attrs_raw && $attrs_raw[0] === '{' ) {
-		$decoded = json_decode( $attrs_raw, true );
-		if ( is_array( $decoded ) ) {
-			$attrs = $decoded;
-		}
-	}
-
-	// Inject/overwrite the ref.
-	$attrs['ref'] = $ref;
-
-	$new_block = '<!-- wp:navigation ' . wp_json_encode( $attrs ) . ' /-->';
-
-	return substr( $content, 0, $start ) . $new_block . substr( $content, $end );
+	return '<!-- wp:navigation ' . serialize_block_attributes( $attrs ) . ' /-->';
 }
+
+/**
+ * Menüpunkte, die auf eine Seite verweisen, immer mit der aktuellen Adresse
+ * dieser Seite ausgeben.
+ *
+ * WordPress speichert im Menüpunkt die URL zum Zeitpunkt des Anlegens und gibt
+ * genau diese aus. Nach einem Umzug von einer Test- auf die Live-Domain oder
+ * nach einer Slug-Änderung zeigen die Links sonst ins Leere. Gilt für alle
+ * Menüpunkte mit Seiten- oder Beitragsbezug (kind "post-type"), auch für
+ * selbst angelegte. Nicht veröffentlichte Ziele bleiben unverändert.
+ *
+ * @param  string $content  Gerendertes HTML des Menüpunkts.
+ * @param  array  $block    Geparster Block.
+ * @return string
+ */
+function dpsg_stamm_nav_link_current_url( $content, $block ) {
+	$attrs = isset( $block['attrs'] ) ? $block['attrs'] : array();
+	$id    = isset( $attrs['id'] ) ? (int) $attrs['id'] : 0;
+	if ( ! $id || ! isset( $attrs['kind'] ) || 'post-type' !== $attrs['kind'] || 'publish' !== get_post_status( $id ) ) {
+		return $content;
+	}
+
+	$url = get_permalink( $id );
+	if ( ! $url ) {
+		return $content;
+	}
+
+	$tags = new WP_HTML_Tag_Processor( $content );
+	if ( $tags->next_tag( 'a' ) && null !== $tags->get_attribute( 'href' ) ) {
+		$tags->set_attribute( 'href', $url );
+	}
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/navigation-link', 'dpsg_stamm_nav_link_current_url', 10, 2 );
+add_filter( 'render_block_core/navigation-submenu', 'dpsg_stamm_nav_link_current_url', 10, 2 );
 
 // ---------------------------------------------------------------------------
 // 5. SETUP: PAGES, POSTS, NAVIGATIONS
@@ -195,7 +166,7 @@ function dpsg_stamm_setup_default_pages() {
 				. '<!-- wp:paragraph --><p>DPSG Stamm Musterstadt<br>Musterstraße 1<br>12345 Musterstadt</p><!-- /wp:paragraph -->'
 				. '<!-- wp:paragraph --><p><strong>Vertreten durch:</strong><br>Vorstand: Max Mustermann, Maria Musterfrau</p><!-- /wp:paragraph -->'
 				. '<!-- wp:paragraph --><p><strong>Kontakt:</strong><br>Telefon: +49 (0) 123 44 55 66<br>E-Mail: info@dpsg-musterstadt.de</p><!-- /wp:paragraph -->'
-				. '<!-- wp:paragraph --><p><strong>Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV:</strong><br>Max Mustermann<br>Musterstraße 1<br>12345 Musterstadt</p><!-- /wp:paragraph -->',
+				. '<!-- wp:paragraph --><p><strong>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:</strong><br>Max Mustermann<br>Musterstraße 1<br>12345 Musterstadt</p><!-- /wp:paragraph -->',
 		),
 		'datenschutz' => array(
 			'title'  => 'Datenschutzerklärung',
@@ -257,7 +228,7 @@ function dpsg_stamm_setup_default_pages() {
 				'post_type'    => 'page',
 				'post_name'    => $slug,
 				'post_title'   => $data['title'],
-				'post_content' => $data['content'],
+				'post_content' => wp_slash( $data['content'] ),
 				'post_status'  => $data['status'],
 				'post_author'  => $author,
 			) );
@@ -296,41 +267,55 @@ function dpsg_stamm_setup_default_pages() {
 		}
 	}
 
-	// Create navigations and store IDs → admin_init will write them to files.
+	// Navigationen anlegen und ihre IDs speichern (siehe patterns/header.php).
 	dpsg_stamm_create_navigations( $page_ids );
 }
 
-function dpsg_stamm_page_url( $slug, $page_ids ) {
-	return ! empty( $page_ids[ $slug ] )
-		? get_permalink( $page_ids[ $slug ] )
-		: home_url( '/' . $slug . '/' );
+/**
+ * Menüpunkt als Block-Markup. Existiert die Seite, wird sie als Seitenlink
+ * (id + kind "post-type") angelegt, sonst als einfacher Link.
+ *
+ * @param  string $label     Beschriftung.
+ * @param  string $slug      Slug der Zielseite.
+ * @param  array  $page_ids  Slug => Seiten-ID.
+ * @return string
+ */
+function dpsg_stamm_nav_link( $label, $slug, array $page_ids ) {
+	$attrs = array( 'label' => $label );
+	if ( ! empty( $page_ids[ $slug ] ) ) {
+		$attrs['type'] = 'page';
+		$attrs['id']   = (int) $page_ids[ $slug ];
+		$attrs['url']  = get_permalink( $page_ids[ $slug ] );
+		$attrs['kind'] = 'post-type';
+	} else {
+		$attrs['url']  = 'startseite' === $slug ? home_url( '/' ) : home_url( '/' . $slug . '/' );
+		$attrs['kind'] = 'custom';
+	}
+	return '<!-- wp:navigation-link ' . serialize_block_attributes( $attrs ) . ' /-->';
 }
 
 function dpsg_stamm_create_navigations( array $page_ids ) {
 	$header_content =
-		'<!-- wp:navigation-link {"label":"Startseite","url":"'       . esc_url( home_url( '/' ) )                                   . '","kind":"url"} /-->'
-		. '<!-- wp:navigation-link {"label":"Unser Stamm","url":"'    . esc_url( dpsg_stamm_page_url( 'unser-stamm',    $page_ids ) ) . '","kind":"url"} /-->'
-		. '<!-- wp:navigation-link {"label":"Die Stufen","url":"'     . esc_url( dpsg_stamm_page_url( 'stufen',         $page_ids ) ) . '","kind":"url"} /-->'
-		. '<!-- wp:navigation-link {"label":"Gruppenstunden","url":"' . esc_url( dpsg_stamm_page_url( 'gruppenstunden', $page_ids ) ) . '","kind":"url"} /-->'
-		. '<!-- wp:navigation-link {"label":"Kontakt","url":"'        . esc_url( dpsg_stamm_page_url( 'kontakt',        $page_ids ) ) . '","kind":"url"} /-->';
+		dpsg_stamm_nav_link( 'Startseite', 'startseite', $page_ids )
+		. dpsg_stamm_nav_link( 'Unser Stamm', 'unser-stamm', $page_ids )
+		. dpsg_stamm_nav_link( 'Die Stufen', 'stufen', $page_ids )
+		. dpsg_stamm_nav_link( 'Gruppenstunden', 'gruppenstunden', $page_ids )
+		. dpsg_stamm_nav_link( 'Kontakt', 'kontakt', $page_ids );
 
 	$footer_content =
-		'<!-- wp:navigation-link {"label":"Impressum","url":"'     . esc_url( dpsg_stamm_page_url( 'impressum',   $page_ids ) ) . '","kind":"url"} /-->'
-		. '<!-- wp:navigation-link {"label":"Datenschutz","url":"' . esc_url( dpsg_stamm_page_url( 'datenschutz', $page_ids ) ) . '","kind":"url"} /-->';
+		dpsg_stamm_nav_link( 'Impressum', 'impressum', $page_ids )
+		. dpsg_stamm_nav_link( 'Datenschutz', 'datenschutz', $page_ids );
 
 	$header_id = dpsg_stamm_upsert_navigation( 'DPSG Hauptnavigation',   $header_content );
 	$footer_id = dpsg_stamm_upsert_navigation( 'DPSG Footer Navigation', $footer_content );
 
+	// Die Patterns in patterns/header.php und footer.php lesen diese IDs.
 	if ( $header_id ) {
 		update_option( 'dpsg_stamm_header_nav_id', $header_id );
 	}
 	if ( $footer_id ) {
 		update_option( 'dpsg_stamm_footer_nav_id', $footer_id );
 	}
-
-	// Write refs to files immediately (we're already on admin_init via the
-	// setup redirect, so this is safe to call directly too).
-	dpsg_stamm_write_nav_refs_to_files();
 }
 
 function dpsg_stamm_upsert_navigation( $title, $content ) {
@@ -343,14 +328,14 @@ function dpsg_stamm_upsert_navigation( $title, $content ) {
 	) );
 
 	if ( ! empty( $existing ) ) {
-		wp_update_post( array( 'ID' => $existing[0], 'post_content' => $content ) );
+		wp_update_post( array( 'ID' => $existing[0], 'post_content' => wp_slash( $content ) ) );
 		return $existing[0];
 	}
 
 	$id = wp_insert_post( array(
 		'post_type'    => 'wp_navigation',
 		'post_title'   => $title,
-		'post_content' => $content,
+		'post_content' => wp_slash( $content ),
 		'post_status'  => 'publish',
 	) );
 
@@ -387,6 +372,9 @@ function dpsg_stamm_capture_setup_action() {
 add_action( 'admin_init', 'dpsg_stamm_capture_setup_action' );
 
 function dpsg_stamm_admin_notice() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
 	if ( get_option( 'dpsg_stamm_needs_setup' ) ) {
 		$install_url = esc_url( wp_nonce_url( admin_url( '?dpsg_setup=install' ), 'dpsg_setup_action' ) );
 		$skip_url    = esc_url( wp_nonce_url( admin_url( '?dpsg_setup=skip' ),    'dpsg_setup_action' ) );
@@ -395,7 +383,7 @@ function dpsg_stamm_admin_notice() {
 			<p><strong>DPSG Stamm Theme aktiviert! ⚜️</strong></p>
 			<p>Möchtest du, dass das Theme automatisch Seiten, Navigationen und Demo-Beiträge anlegt?</p>
 			<p>
-				<a href="<?php echo $install_url; ?>" class="button button-primary" style="background:#e02030;border-color:#bd1423;color:white;">Ja, Beispielinhalte &amp; Navigationen generieren</a>
+				<a href="<?php echo $install_url; ?>" class="button button-primary" style="background:#810a1a;border-color:#5e0713;color:white;">Ja, Beispielinhalte &amp; Navigationen generieren</a>
 				<a href="<?php echo $skip_url; ?>" class="button button-secondary">Nein danke, ich starte leer</a>
 			</p>
 		</div>
@@ -423,7 +411,9 @@ add_action( 'admin_notices', 'dpsg_stamm_admin_notice' );
  *
  * Damit bestehende Installationen optisch gleich bleiben (volle Breite,
  * kein Seitentitel), bekommt die aktuelle Startseite einmalig das Template
- * „dpsg-startseite“ – aber nur, wenn dort noch kein Template gewählt ist.
+ * „dpsg-startseite“ – aber nur die vom Setup angelegte Seite „startseite“ und
+ * nur, wenn dort noch kein Template gewählt ist. (Bis v1.1.3 traf das jede
+ * Startseite, auch eine eigene auf einer bestehenden Website.)
  */
 function dpsg_stamm_migrate_front_page_template() {
 	if ( (int) get_option( 'dpsg_stamm_migration_version', 0 ) >= 1 ) {
@@ -432,7 +422,7 @@ function dpsg_stamm_migrate_front_page_template() {
 
 	if ( 'page' === get_option( 'show_on_front' ) ) {
 		$front_id = (int) get_option( 'page_on_front' );
-		if ( $front_id && 'page' === get_post_type( $front_id ) ) {
+		if ( $front_id && 'page' === get_post_type( $front_id ) && 'startseite' === get_post_field( 'post_name', $front_id ) ) {
 			$template = get_post_meta( $front_id, '_wp_page_template', true );
 			if ( empty( $template ) || 'default' === $template ) {
 				update_post_meta( $front_id, '_wp_page_template', 'dpsg-startseite' );
@@ -462,7 +452,7 @@ function dpsg_stamm_default_logo_url() {
  * @return bool
  */
 function dpsg_stamm_is_default_logo_src( $src ) {
-	$path = (string) wp_parse_url( html_entity_decode( $src ), PHP_URL_PATH );
+	$path = (string) wp_parse_url( html_entity_decode( $src, ENT_QUOTES | ENT_HTML5 ), PHP_URL_PATH );
 	return (bool) preg_match( '#(^|/themes/[^/]+/)assets/images/logo\.svg$#', $path );
 }
 
@@ -481,7 +471,44 @@ function dpsg_stamm_custom_logo_id() {
 }
 
 /**
- * Header-Logo: richtige Bild-URL, Link und Alt-Text setzen.
+ * Header-Logo seit v1.1.4: Website-Logo-Block in patterns/header.php.
+ *
+ * Der Block zeigt das Website-Logo (Website-Editor → Informationen bzw.
+ * „Ersetzen“ am Logo im Header). Ist keins gesetzt, gibt WordPress nichts aus;
+ * dann erscheint hier das mitgelieferte DPSG-Logo.
+ *
+ * @param  string $content  Gerendertes HTML des Blocks.
+ * @param  array  $block    Geparster Block.
+ * @return string
+ */
+function dpsg_stamm_site_logo_fallback( $content, $block ) {
+	$class = isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
+	if ( '' !== trim( $content ) || false === strpos( $class, 'dpsg-header-logo' ) ) {
+		return $content;
+	}
+
+	// Seitenverhältnis von assets/images/logo.svg (viewBox 363 × 144).
+	$width  = ! empty( $block['attrs']['width'] ) ? (int) $block['attrs']['width'] : 160;
+	$height = (int) round( $width * 144 / 363 );
+
+	return sprintf(
+		'<div class="wp-block-site-logo %1$s"><a href="%2$s" class="custom-logo-link" rel="home"><img src="%3$s" class="custom-logo" alt="%4$s" width="%5$d" height="%6$d" decoding="async" /></a></div>',
+		esc_attr( $class ),
+		esc_url( home_url( '/' ) ),
+		esc_url( dpsg_stamm_default_logo_url() ),
+		esc_attr( get_bloginfo( 'name' ) ),
+		$width,
+		$height
+	);
+}
+add_filter( 'render_block_core/site-logo', 'dpsg_stamm_site_logo_fallback', 10, 2 );
+
+/**
+ * Header-Logo bis v1.1.3 (Bild-Block): richtige Bild-URL, Link und Alt-Text setzen.
+ *
+ * Gilt nur noch für Header, die vor v1.1.4 im Website-Editor gespeichert
+ * wurden und deshalb noch den Bild-Block mit der Klasse dpsg-header-logo
+ * enthalten.
  *
  * parts/header.html enthält src="assets/images/logo.svg" als Platzhalter. Ohne
  * Korrektur würde der relative Pfad zu einem 404 führen. Dieser Filter

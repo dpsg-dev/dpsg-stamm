@@ -5,8 +5,8 @@ Description: Ein datenschutzkonformes und barrierefreies Block Child-Theme für 
 Author: Eric Schümann
 Author URI: https://schuemann.it
 Template: twentytwentyfour
-Version: 1.1.3
-Requires at least: 6.2
+Version: 1.1.4
+Requires at least: 6.6
 Requires PHP: 7.4
 Text Domain: dpsg-stamm
 */
@@ -34,27 +34,29 @@ body {
    Viewports ein, wenn die Navigation einen overflow erzeugt. Da wir eine
    eigene Header-Struktur (flex, nowrap) nutzen, erzwingen wir das Burger-
    Icon explizit für Mobilgeräte.
+   Seit v1.1.4 nur für den Header: Im Footer sollen Impressum und Datenschutz
+   auch mobil direkt sichtbar sein (Footer-Navigation: overlayMenu "never").
    ------------------------------------------------------------------------- */
 
 /* Zeige das Burger-Toggle auf mobilen Geräten */
 @media (max-width: 781px) {
-	.wp-block-navigation__responsive-container-open {
+	header.wp-block-template-part .wp-block-navigation__responsive-container-open {
 		display: flex !important;
 	}
 
 	/* Verstecke die horizontale Link-Liste, solange das Menü nicht geöffnet ist */
-	.wp-block-navigation__container {
+	header.wp-block-template-part .wp-block-navigation__container {
 		display: none !important;
 	}
 
 	/* Wenn das Menü geöffnet ist (JS fügt .is-menu-open hinzu) → alles einblenden */
-	.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container {
+	header.wp-block-template-part .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container {
 		display: flex !important;
 		flex-direction: column;
 	}
 
 	/* Schließen-Button im offenen Menü sichtbar machen */
-	.wp-block-navigation__responsive-container.is-menu-open
+	header.wp-block-template-part .wp-block-navigation__responsive-container.is-menu-open
 	.wp-block-navigation__responsive-container-close {
 		display: flex !important;
 	}

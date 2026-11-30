@@ -34,10 +34,14 @@ Ein datenschutzkonformes und barrierefreies WordPress Block-Child-Theme für DPS
 
 ## Logo einrichten
 
-Im Header erscheint das mitgelieferte DPSG-Logo, bis ein eigenes Logo gesetzt ist. Dafür gibt es zwei Wege:
+Im Header erscheint das Website-Logo. Solange keins gesetzt ist, zeigt das Theme das mitgelieferte DPSG-Logo.
 
-1. **Website-Logo (empfohlen):** Unter *Design → Editor* im Bereich mit Titel, Untertitel, Logo und Icon ein Logo aus der Mediathek wählen. Es erscheint automatisch im Header.
-2. **Direkt im Header:** Im Website-Editor (*Design → Editor*) den Header öffnen, das Logo anklicken, *Ersetzen* wählen und ein Bild aus der Mediathek auswählen. Ein hier gewähltes Bild hat Vorrang vor dem Website-Logo.
+- Unter *Design → Editor* im Bereich mit Titel, Untertitel, Logo und Icon ein Logo aus der Mediathek wählen, **oder**
+- im Website-Editor den Header öffnen, das Logo anklicken und *Ersetzen* wählen.
+
+Beides setzt dasselbe Website-Logo. Es erscheint sofort im Header, auch im Editor.
+
+> **Header vor v1.1.4 im Editor angepasst?** Dann enthält der gespeicherte Header noch das alte Bild-Logo. Es funktioniert weiter (Website-Logo oder selbst gewähltes Bild). Wer auf den neuen Header umsteigen möchte: im Website-Editor *Vorlagenteile → Header* öffnen und im Menü (⋮) *Zurücksetzen* wählen. Dasselbe gilt für den Footer.
 
 Eigene Logos bitte nicht in den Theme-Ordner (`assets/images/`) legen: Der Ordner wird bei jedem Theme-Update komplett ersetzt.
 
@@ -52,11 +56,15 @@ Die Startseite zeigt den Inhalt der Seite, die unter *Einstellungen → Lesen �
 
 ## Navigation einrichten
 
-Der Setup-Assistent legt eine Header- und eine Footer-Navigation mit den Beispielseiten an. Wer ohne Beispielinhalte startet oder die Navigation ändern möchte:
+Der Setup-Assistent legt die Menüs „DPSG Hauptnavigation“ (Header) und „DPSG Footer Navigation“ (Footer) an und verknüpft sie automatisch. Ohne Setup zeigt WordPress sein Standardmenü.
 
 1. Gehe zu *Design → Editor → Navigation*.
-2. Bearbeite die vorhandene Navigation oder lege eine neue an und verlinke deine Seiten.
-3. Die Navigation erscheint automatisch im Header und Footer.
+2. Bearbeite die vorhandenen Menüs oder lege neue an und verlinke deine Seiten.
+3. Ein anderes Menü im Header oder Footer auswählen: Vorlagenteil öffnen, Navigationsblock anklicken und in der Seitenleiste das Menü wählen.
+
+Menüpunkte, die auf Seiten verweisen, nutzen immer die aktuelle Adresse der Seite. Ein Umzug auf eine andere Domain oder ein geänderter Slug bricht die Links also nicht.
+
+Im Footer sind Impressum und Datenschutz auch auf dem Smartphone direkt sichtbar (kein Burger-Menü).
 
 ## Inhalte anpassen
 
