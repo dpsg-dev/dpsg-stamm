@@ -34,10 +34,14 @@ Ein datenschutzkonformes und barrierefreies WordPress Block-Child-Theme für DPS
 
 ## Logo einrichten
 
-Nach der Aktivierung das DPSG-Logo über *Design → Editor → Seite* im Header-Bereich per Site-Logo-Block setzen:
+Im Header erscheint das mitgelieferte DPSG-Logo, bis ein eigenes Logo gesetzt ist. Dafür gibt es zwei Wege:
 
-1. Im Block Editor: Header anklicken → Logo-Block auswählen → Bild hochladen oder aus der Mediathek wählen.
-2. Empfohlene Datei: `assets/images/logo.svg` (im Theme-Ordner enthalten, kann über die Mediathek hochgeladen werden).
+1. **Website-Logo (empfohlen):** Unter *Design → Editor* im Bereich mit Titel, Untertitel, Logo und Icon ein Logo aus der Mediathek wählen. Es erscheint automatisch im Header.
+2. **Direkt im Header:** Im Website-Editor (*Design → Editor*) den Header öffnen, das Logo anklicken, *Ersetzen* wählen und ein Bild aus der Mediathek auswählen. Ein hier gewähltes Bild hat Vorrang vor dem Website-Logo.
+
+Eigene Logos bitte nicht in den Theme-Ordner (`assets/images/`) legen: Der Ordner wird bei jedem Theme-Update komplett ersetzt.
+
+> **SVG-Logos:** WordPress erlaubt standardmäßig keinen SVG-Upload in die Mediathek. Entweder das Logo als PNG exportieren oder ein Plugin wie *Safe SVG* nutzen, das SVG-Dateien beim Upload bereinigt.
 
 ## Startseite bearbeiten
 

@@ -22,16 +22,13 @@ function dpsg_stamm_enqueue_styles() {
 add_action( 'wp_enqueue_scripts', 'dpsg_stamm_enqueue_styles' );
 
 function dpsg_stamm_inject_asset_vars() {
-	$logo_url  = esc_url( get_stylesheet_directory_uri() . '/assets/images/logo.svg' );
+	// Das Header-Logo wird hier bewusst NICHT per CSS gesetzt (bis v1.1.2 per
+	// "content: url(...)"), denn das hat jedes eigene Logo überdeckt.
+	// Siehe dpsg_stamm_logo_home_link().
 	$footer_bg = esc_url( get_stylesheet_directory_uri() . '/assets/images/footer_background.jpg' );
 	$css = "
 		:root {
-			--dpsg-logo-url: url('{$logo_url}');
 			--dpsg-footer-bg-url: url('{$footer_bg}');
-		}
-		.dpsg-header-logo img,
-		.dpsg-header-logo {
-			content: var(--dpsg-logo-url);
 		}
 		.dpsg-footer-cover {
 			background-image: var(--dpsg-footer-bg-url) !important;
@@ -448,11 +445,53 @@ function dpsg_stamm_migrate_front_page_template() {
 add_action( 'init', 'dpsg_stamm_migrate_front_page_template' );
 
 /**
- * Logo: absoluten src-Pfad und korrekten home_url-Link setzen.
+ * URL des mitgelieferten DPSG-Logos.
  *
- * Das src="assets/images/logo.svg" im HTML-Template wird ohne Korrektur
- * als relativer Pfad zur aktuellen Domain aufgelöst → 404.
- * Dieser Filter ersetzt src und href zur Laufzeit mit den richtigen URLs.
+ * @return string
+ */
+function dpsg_stamm_default_logo_url() {
+	return get_stylesheet_directory_uri() . '/assets/images/logo.svg';
+}
+
+/**
+ * Prüft, ob ein src auf das mitgelieferte Platzhalter-Logo zeigt: den
+ * relativen Pfad aus parts/header.html oder die Datei im Theme-Ordner.
+ * Ein im Editor ausgewähltes Bild aus der Mediathek ist kein Platzhalter.
+ *
+ * @param  string $src  Wert des src-Attributs.
+ * @return bool
+ */
+function dpsg_stamm_is_default_logo_src( $src ) {
+	$path = (string) wp_parse_url( html_entity_decode( $src ), PHP_URL_PATH );
+	return (bool) preg_match( '#(^|/themes/[^/]+/)assets/images/logo\.svg$#', $path );
+}
+
+/**
+ * ID des Website-Logos, das im Website-Editor (Titel, Untertitel, Logo, Icon)
+ * oder per Website-Logo-Block gesetzt wurde. 0, wenn keins gesetzt ist.
+ *
+ * @return int
+ */
+function dpsg_stamm_custom_logo_id() {
+	$id = (int) get_option( 'site_logo' );
+	if ( ! $id ) {
+		$id = (int) get_theme_mod( 'custom_logo' );
+	}
+	return ( $id && wp_attachment_is_image( $id ) ) ? $id : 0;
+}
+
+/**
+ * Header-Logo: richtige Bild-URL, Link und Alt-Text setzen.
+ *
+ * parts/header.html enthält src="assets/images/logo.svg" als Platzhalter. Ohne
+ * Korrektur würde der relative Pfad zu einem 404 führen. Dieser Filter
+ * ersetzt NUR diesen Platzhalter:
+ *  - durch das Website-Logo, wenn eins gesetzt ist,
+ *  - sonst durch das mitgelieferte DPSG-Logo.
+ * Wurde im Header ein eigenes Bild ausgewählt, bleibt es unverändert.
+ *
+ * Eigene Logos gehören in die Mediathek, nicht in den Theme-Ordner: Der wird
+ * bei jedem Update komplett ersetzt.
  */
 function dpsg_stamm_logo_home_link( $content, $parsed_block ) {
 	if (
@@ -463,18 +502,33 @@ function dpsg_stamm_logo_home_link( $content, $parsed_block ) {
 		return $content;
 	}
 
-	$logo_url = esc_url( get_stylesheet_directory_uri() . '/assets/images/logo.svg' );
-	$home_url = esc_url( home_url( '/' ) );
+	// src: nur den Platzhalter ersetzen.
+	if ( preg_match( '/ src="([^"]*)"/', $content, $match ) && dpsg_stamm_is_default_logo_src( $match[1] ) ) {
+		$logo_url = dpsg_stamm_default_logo_url();
+		$logo_id  = dpsg_stamm_custom_logo_id();
+		if ( $logo_id ) {
+			$custom_url = wp_get_attachment_image_url( $logo_id, 'full' );
+			if ( $custom_url ) {
+				$logo_url = $custom_url;
+			}
+		}
+		$content = str_replace( $match[0], ' src="' . esc_url( $logo_url ) . '"', $content );
+	}
+
+	// href: der Standard-Link "/" passt nicht bei Installationen in einem Unterordner.
+	$content = str_replace( '<a href="/"', '<a href="' . esc_url( home_url( '/' ) ) . '"', $content );
+
+	// alt: Standardtext oder leeren Alt-Text durch den Website-Namen ersetzen.
+	// Ein selbst vergebener Alt-Text bleibt erhalten.
 	$site_name = esc_attr( get_bloginfo( 'name' ) );
-
-	// Fix src: replace any relative or wrong path with absolute theme URL.
-	$content = preg_replace( '/ src="[^"]*logo[^"]*"/', ' src="' . $logo_url . '"', $content );
-
-	// Fix href: use home_url() instead of hardcoded "/".
-	$content = preg_replace( '/<a href="[^"]*"/', '<a href="' . $home_url . '"', $content );
-
-	// Fix alt text for accessibility.
-	$content = preg_replace( '/ alt="[^"]*"/', ' alt="' . $site_name . '"', $content );
+	$content   = preg_replace_callback(
+		'/ alt="(DPSG Logo)?"/',
+		function () use ( $site_name ) {
+			return ' alt="' . $site_name . '"';
+		},
+		$content,
+		1
+	);
 
 	return $content;
 }
