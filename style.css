@@ -1,14 +1,17 @@
 /*
 Theme Name: DPSG Stamm
 Theme URI: https://dpsg.de
-Description: Ein datenschutzkonformes und barrierefreies Block Child-Theme für DPSG Stämme basierend auf Twenty Twenty-Four. Lokale Schriften (Arvo und Lato) und lokale Bilder.
+Description: Ein datenschutzfreundliches und auf Barrierefreiheit ausgerichtetes Block Child-Theme für DPSG Stämme basierend auf Twenty Twenty-Four. Lokale Schriften (Arvo und Lato) und lokale Bilder.
 Author: Eric Schümann
 Author URI: https://schuemann.it
 Template: twentytwentyfour
-Version: 1.1.4
+Version: 1.1.5
 Requires at least: 6.6
 Requires PHP: 7.4
 Text Domain: dpsg-stamm
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Update URI: https://github.com/dpsg-dev/dpsg-stamm
 */
 
 /* Custom CSS Falls-Back - The vast majority of styling will be handled by theme.json and Block Styles */
@@ -36,27 +39,29 @@ body {
    Icon explizit für Mobilgeräte.
    Seit v1.1.4 nur für den Header: Im Footer sollen Impressum und Datenschutz
    auch mobil direkt sichtbar sein (Footer-Navigation: overlayMenu "never").
+   Seit v1.1.5 nur für Navigationen mit Overlay-Menü (.is-responsive): Ist
+   im Editor „Overlay-Menü: Aus“ gewählt, bleibt die Navigation sichtbar.
    ------------------------------------------------------------------------- */
 
 /* Zeige das Burger-Toggle auf mobilen Geräten */
 @media (max-width: 781px) {
-	header.wp-block-template-part .wp-block-navigation__responsive-container-open {
+	header.wp-block-template-part .wp-block-navigation.is-responsive .wp-block-navigation__responsive-container-open {
 		display: flex !important;
 	}
 
 	/* Verstecke die horizontale Link-Liste, solange das Menü nicht geöffnet ist */
-	header.wp-block-template-part .wp-block-navigation__container {
+	header.wp-block-template-part .wp-block-navigation.is-responsive .wp-block-navigation__container {
 		display: none !important;
 	}
 
 	/* Wenn das Menü geöffnet ist (JS fügt .is-menu-open hinzu) → alles einblenden */
-	header.wp-block-template-part .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container {
+	header.wp-block-template-part .wp-block-navigation.is-responsive .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container {
 		display: flex !important;
 		flex-direction: column;
 	}
 
 	/* Schließen-Button im offenen Menü sichtbar machen */
-	header.wp-block-template-part .wp-block-navigation__responsive-container.is-menu-open
+	header.wp-block-template-part .wp-block-navigation.is-responsive .wp-block-navigation__responsive-container.is-menu-open
 	.wp-block-navigation__responsive-container-close {
 		display: flex !important;
 	}

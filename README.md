@@ -1,6 +1,6 @@
 # DPSG Stamm Theme
 
-Ein datenschutzkonformes und barrierefreies WordPress Block-Child-Theme für DPSG Stämme, basierend auf Twenty Twenty-Four.
+Ein datenschutzfreundliches und auf Barrierefreiheit ausgerichtetes WordPress Block-Child-Theme für DPSG Stämme, basierend auf Twenty Twenty-Four. Datenschutz und Barrierefreiheit der fertigen Website hängen auch von ihren Inhalten und Einstellungen ab.
 
 ## Voraussetzungen
 
@@ -18,14 +18,14 @@ Ein datenschutzkonformes und barrierefreies WordPress Block-Child-Theme für DPS
 3. **Theme aktivieren**: Klicke auf „Aktivieren".
 4. **Setup-Assistent**: Nach der Aktivierung erscheint ein Admin-Hinweis. Wähle, ob Beispielinhalte (Seiten, Demo-Beiträge) automatisch angelegt werden sollen oder ob du mit einem leeren Theme startest.
 
-> **Wichtig:** Der Theme-Ordner muss exakt `dpsg-stamm-theme` heißen, damit interne Pfade korrekt aufgelöst werden. Beim Upload über das WordPress-Backend ist das automatisch der Fall.
+> **Ordnername:** Beim Upload über das WordPress-Backend heißt der Theme-Ordner `dpsg-stamm-theme`. Seit Version 1.1.4 landen Updates immer im installierten Ordner, auch wenn das Update-Paket anders benannt ist.
 
 ### Live-Demo im Browser
 👉 [In WordPress Playground öffnen](https://playground.wordpress.net/#%7B%22landingPage%22%3A%22%2F%22%2C%22steps%22%3A%5B%7B%22step%22%3A%22installTheme%22%2C%22themeZipFile%22%3A%7B%22resource%22%3A%22url%22%2C%22url%22%3A%22https%3A%2F%2Fdownloads.wordpress.org%2Ftheme%2Ftwentytwentyfour.1.4.zip%22%7D%2C%22options%22%3A%7B%22activate%22%3Afalse%7D%7D%2C%7B%22step%22%3A%22installTheme%22%2C%22themeZipFile%22%3A%7B%22resource%22%3A%22url%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fdpsg-dev%2Fdpsg-stamm%2Freleases%2Flatest%2Fdownload%2Fdpsg-stamm-theme.zip%22%7D%2C%22options%22%3A%7B%22activate%22%3Atrue%7D%7D%5D%7D)
 
 ## Funktionen
 
-- **Lokale Schriften (Arvo & Lato)** – keine externen Google Fonts-Anfragen, DSGVO-konform
+- **Lokale Schriften (Arvo & Lato)** – keine Anfragen an Google Fonts
 - **Emojis deaktiviert** – verhindert externe Anfragen an `s.w.org`
 - **DPSG-Farbpalette** – DPSG Blau (`#003056`), DPSG Rot (`#810a1a`) und die weiteren CI-Farben als Theme-Presets
 - **Block Patterns** – vorgefertigte Inhaltsmuster für Startseite, Leitungsteam, Termine, FAQ, Downloads und Schutzkonzept
@@ -54,6 +54,14 @@ Die Startseite zeigt den Inhalt der Seite, die unter *Einstellungen → Lesen �
 1. Gehe zu *Seiten → Startseite* und bearbeite die Inhalte wie jede andere Seite.
 2. Die Startseite nutzt das Template „Startseite (volle Breite, ohne Titel)“, damit das Hero-Bild über die volle Breite geht und kein Seitentitel erscheint. Das Template kann in der Seitenleiste des Editors unter *Template* auch für andere Seiten gewählt werden.
 
+## Beitragsseite „Aktuelles“
+
+Der Setup-Assistent legt die Seite „Aktuelles“ an und stellt sie unter *Einstellungen → Lesen* als Beitragsseite ein – aber nur, wenn dort noch keine Beitragsseite eingestellt ist. Die Seite selbst bleibt leer; WordPress zeigt auf ihr alle Beiträge als Karten mit Seitennavigation (Vorlage `templates/home.html`). Kategorien, Schlagwörter und Monatsarchive nutzen dieselbe Darstellung (`templates/archive.html`).
+
+Auf der Startseite erscheint unter „Aktuelle Meldungen“ der Button „Alle Meldungen“, sobald eine Beitragsseite eingestellt ist.
+
+> **Installation vor v1.1.5?** Unter *Design → DPSG-Einrichtung* den Assistenten erneut ausführen: Er legt „Aktuelles“ an und stellt die Beitragsseite ein. Vorhandene Menüs ändert er nicht – den Menüpunkt „Aktuelles“ bitte unter *Design → Editor → Navigation* selbst ergänzen.
+
 ## Navigation einrichten
 
 Der Setup-Assistent legt die Menüs „DPSG Hauptnavigation“ (Header) und „DPSG Footer Navigation“ (Footer) an und verknüpft sie automatisch. Ohne Setup zeigt WordPress sein Standardmenü.
@@ -68,11 +76,11 @@ Im Footer sind Impressum und Datenschutz auch auf dem Smartphone direkt sichtbar
 
 ## Inhalte anpassen
 
-Die generierten Seiten (Impressum, Datenschutzerklärung etc.) sind als **Entwürfe** angelegt und müssen vor der Veröffentlichung mit den echten Stammes-Daten befüllt werden. Das Impressum und die Datenschutzerklärung sind **rechtlich verpflichtend** – bitte mit dem Vorstand oder dem Datenschutzbeauftragten des e.V. abstimmen.
+Der Setup-Assistent legt Impressum und Datenschutzerklärung als **Entwürfe** an. Sie müssen mit den echten Stammes-Daten befüllt und veröffentlicht werden; bis dahin blendet WordPress die Links im Footer aus. Alle anderen Beispielseiten und die Demo-Beiträge werden **sofort veröffentlicht** – Texte, Termine und Kontaktdaten darin sind Platzhalter und sollten vor dem Livegang ersetzt werden. Vorhandene Seiten, Beiträge und Menüs mit gleichem Namen lässt der Assistent unverändert. Unter *Design → DPSG-Einrichtung* lässt er sich jederzeit erneut ausführen, etwa um eine gelöschte Beispielseite wiederherzustellen. Das Impressum und die Datenschutzerklärung sind **rechtlich verpflichtend** – bitte mit dem Vorstand oder dem Datenschutzbeauftragten des e.V. abstimmen.
 
 ## Lizenz
 
-Der Theme-Code steht unter der **GNU General Public License v2.0 oder höher**.  
+Der Theme-Code steht unter der **GNU General Public License v2.0 oder höher** (Lizenztext: `LICENSE`).  
 Weitere Informationen: https://www.gnu.org/licenses/gpl-2.0.html
 
 ### Lizenzierung von Assets
@@ -87,9 +95,12 @@ Weitere Informationen zur Markenpolitik der DPSG: https://dpsg.de
 
 | Asset | Lizenz | Quelle |
 |---|---|---|
-| Arvo (Regular & Bold) | SIL Open Font License 1.1 | Google Fonts / lokal eingebunden |
-| Lato (Regular & Bold) | SIL Open Font License 1.1 | Google Fonts / lokal eingebunden |
-| Platzhalterfotografien (`placeholder-*.jpg`) | Bitte vor Veröffentlichung durch eigene Fotos ersetzen | — |
+| Schrift Arvo | SIL Open Font License 1.1 – Lizenztext: `assets/fonts/OFL-Arvo.txt` | Google Fonts / lokal eingebunden |
+| Schrift Lato | SIL Open Font License 1.1 – Lizenztext: `assets/fonts/OFL-Lato.txt` | Google Fonts / lokal eingebunden |
+| Fotos in `assets/images/` (`*.jpg`) | **Nicht GPL** – Pexels- bzw. Unsplash-Lizenz, Nachweise in `assets/images/LICENSE.md` | Pexels, Unsplash |
+| Avatar `assets/images/avatar.svg` | GPL v2 oder neuer | eigene Grafik |
+
+Die Stufen-Fotos auf der Startseite sind bewusst unpassende Platzhalter. Bitte durch eigene Fotos ersetzen – mit Einwilligung der abgebildeten Personen und Nutzungsrechten der Fotograf*innen, wie es der Corporate-Design-Leitfaden der DPSG verlangt.
 
 ## Autor
 

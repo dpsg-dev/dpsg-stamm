@@ -4,6 +4,10 @@
  * Slug: dpsg-stamm/front-page
  * Categories: featured
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:cover {"url":"<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/hero-forest.jpg' ); ?>","minHeight":75,"minHeightUnit":"vh","dimRatio":30,"overlayColor":"dpsg-blau","align":"full","layout":{"type":"constrained"}} -->
 <div class="wp-block-cover alignfull" style="min-height:75vh"><span aria-hidden="true" class="wp-block-cover__background has-dpsg-blau-background-color has-background-dim-30 has-background-dim"></span><img class="wp-block-cover__image-background" alt="" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/hero-forest.jpg' ); ?>" data-object-fit="cover"/><div class="wp-block-cover__inner-container">
@@ -38,7 +42,7 @@
 <!-- wp:column -->
 <div class="wp-block-column">
 <!-- wp:image {"aspectRatio":"4/3","scale":"cover"} -->
-<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-1.jpg' ); ?>" alt="Bibergruppe" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-1.jpg' ); ?>" alt="" style="aspect-ratio:4/3;object-fit:cover"/></figure>
 <!-- /wp:image -->
 <!-- wp:heading {"level":3,"style":{"typography":{"fontSize":"1.5rem"}},"textColor":"dpsg-blau"} -->
 <h3 class="wp-block-heading has-dpsg-blau-color has-text-color" style="font-size:1.5rem">Bibergruppe<br><span style="font-size: 1.1rem; font-weight: normal;">(unter 6 Jahre)</span></h3>
@@ -47,7 +51,7 @@
 <p style="font-size:0.9rem">In den Bibergruppen lernen die Kinder schon vor dem Einstieg in die Wölflingsstufe das Abenteuer Pfadfinden kennen.</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph {"style":{"typography":{"fontSize":"0.9rem","fontWeight":"700"},"color":{"text":"#810a1a"}}} -->
-<p style="color:#810a1a;font-size:0.9rem;font-weight:700">Bibergruppen ➔</p>
+<p style="color:#810a1a;font-size:0.9rem;font-weight:700"><a href="<?php echo esc_url( dpsg_stamm_page_url( 'stufen' ) ); ?>" style="color:inherit">Bibergruppen ➔</a></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:column -->
@@ -55,7 +59,7 @@
 <!-- wp:column -->
 <div class="wp-block-column">
 <!-- wp:image {"aspectRatio":"4/3","scale":"cover"} -->
-<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-2.jpg' ); ?>" alt="Wölflingsstufe" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-2.jpg' ); ?>" alt="" style="aspect-ratio:4/3;object-fit:cover"/></figure>
 <!-- /wp:image -->
 <!-- wp:heading {"level":3,"style":{"typography":{"fontSize":"1.5rem"}},"textColor":"dpsg-blau"} -->
 <h3 class="wp-block-heading has-dpsg-blau-color has-text-color" style="font-size:1.5rem">Wölflingsstufe<br><span style="font-size: 1.1rem; font-weight: normal;">(ab 6 Jahren)</span></h3>
@@ -64,7 +68,7 @@
 <p style="font-size:0.9rem">Die Wölflinge entdecken vor allem ihr alltägliches Umfeld und versuchen, es nach ihren Wünschen zu gestalten.</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph {"style":{"typography":{"fontSize":"0.9rem","fontWeight":"700"},"color":{"text":"#810a1a"}}} -->
-<p style="color:#810a1a;font-size:0.9rem;font-weight:700">Wölflingsstufe ➔</p>
+<p style="color:#810a1a;font-size:0.9rem;font-weight:700"><a href="<?php echo esc_url( dpsg_stamm_page_url( 'stufen' ) ); ?>" style="color:inherit">Wölflingsstufe ➔</a></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:column -->
@@ -72,7 +76,7 @@
 <!-- wp:column -->
 <div class="wp-block-column">
 <!-- wp:image {"aspectRatio":"4/3","scale":"cover"} -->
-<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-3.jpg' ); ?>" alt="Jungpfadfinderstufe" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-3.jpg' ); ?>" alt="" style="aspect-ratio:4/3;object-fit:cover"/></figure>
 <!-- /wp:image -->
 <!-- wp:heading {"level":3,"style":{"typography":{"fontSize":"1.5rem"}},"textColor":"dpsg-blau"} -->
 <h3 class="wp-block-heading has-dpsg-blau-color has-text-color" style="font-size:1.5rem">Jungpfadfinderstufe<br><span style="font-size: 1.1rem; font-weight: normal;">(ab 9 Jahren)</span></h3>
@@ -81,7 +85,7 @@
 <p style="font-size:0.9rem">Ab 9 Jahren kann man Jungpfadfinder*in werden. In der Jungpfadfinderstufe dreht sich alles um Abenteuer.</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph {"style":{"typography":{"fontSize":"0.9rem","fontWeight":"700"},"color":{"text":"#810a1a"}}} -->
-<p style="color:#810a1a;font-size:0.9rem;font-weight:700">Jungpfadfinderstufe ➔</p>
+<p style="color:#810a1a;font-size:0.9rem;font-weight:700"><a href="<?php echo esc_url( dpsg_stamm_page_url( 'stufen' ) ); ?>" style="color:inherit">Jungpfadfinderstufe ➔</a></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:column -->
@@ -99,7 +103,7 @@
 <!-- wp:column -->
 <div class="wp-block-column">
 <!-- wp:image {"aspectRatio":"4/3","scale":"cover"} -->
-<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-4.jpg' ); ?>" alt="Pfadistufe" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-4.jpg' ); ?>" alt="" style="aspect-ratio:4/3;object-fit:cover"/></figure>
 <!-- /wp:image -->
 <!-- wp:heading {"level":3,"style":{"typography":{"fontSize":"1.5rem"}},"textColor":"dpsg-blau"} -->
 <h3 class="wp-block-heading has-dpsg-blau-color has-text-color" style="font-size:1.5rem">Pfadistufe<br><span style="font-size: 1.1rem; font-weight: normal;">(ab 12 Jahren)</span></h3>
@@ -108,7 +112,7 @@
 <p style="font-size:0.9rem">Die Mitgliedschaft in der Pfadistufe beginnt frühestens mit 12 Jahren. Pfadfinder*innen wagen viel.</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph {"style":{"typography":{"fontSize":"0.9rem","fontWeight":"700"},"color":{"text":"#810a1a"}}} -->
-<p style="color:#810a1a;font-size:0.9rem;font-weight:700">Pfadistufe ➔</p>
+<p style="color:#810a1a;font-size:0.9rem;font-weight:700"><a href="<?php echo esc_url( dpsg_stamm_page_url( 'stufen' ) ); ?>" style="color:inherit">Pfadistufe ➔</a></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:column -->
@@ -116,7 +120,7 @@
 <!-- wp:column -->
 <div class="wp-block-column">
 <!-- wp:image {"aspectRatio":"4/3","scale":"cover"} -->
-<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-5.jpg' ); ?>" alt="Roverstufe" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-5.jpg' ); ?>" alt="" style="aspect-ratio:4/3;object-fit:cover"/></figure>
 <!-- /wp:image -->
 <!-- wp:heading {"level":3,"style":{"typography":{"fontSize":"1.5rem"}},"textColor":"dpsg-blau"} -->
 <h3 class="wp-block-heading has-dpsg-blau-color has-text-color" style="font-size:1.5rem">Roverstufe<br><span style="font-size: 1.1rem; font-weight: normal;">(ab 15 Jahren)</span></h3>
@@ -125,7 +129,7 @@
 <p style="font-size:0.9rem">Rover*innen sind unterwegs – nicht nur zu verschiedenen Orten, sondern auch auf dem Weg zu sich selbst.</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph {"style":{"typography":{"fontSize":"0.9rem","fontWeight":"700"},"color":{"text":"#810a1a"}}} -->
-<p style="color:#810a1a;font-size:0.9rem;font-weight:700">Roverstufe ➔</p>
+<p style="color:#810a1a;font-size:0.9rem;font-weight:700"><a href="<?php echo esc_url( dpsg_stamm_page_url( 'stufen' ) ); ?>" style="color:inherit">Roverstufe ➔</a></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:column -->
@@ -133,7 +137,7 @@
 <!-- wp:column -->
 <div class="wp-block-column">
 <!-- wp:image {"aspectRatio":"4/3","scale":"cover"} -->
-<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-6.jpg' ); ?>" alt="Leiter*innen" style="aspect-ratio:4/3;object-fit:cover"/></figure>
+<figure class="wp-block-image"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/images/placeholder-6.jpg' ); ?>" alt="" style="aspect-ratio:4/3;object-fit:cover"/></figure>
 <!-- /wp:image -->
 <!-- wp:heading {"level":3,"style":{"typography":{"fontSize":"1.5rem"}},"textColor":"dpsg-blau"} -->
 <h3 class="wp-block-heading has-dpsg-blau-color has-text-color" style="font-size:1.5rem">Leiter*innen<br><span style="font-size: 1.1rem; font-weight: normal;">(ab 18 Jahren)</span></h3>
@@ -142,7 +146,7 @@
 <p style="font-size:0.9rem">Ab 18 Jahren kann man Leiter*in in der DPSG werden. Die Leitenden bereiten das Pfadfinden altersgerecht vor.</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph {"style":{"typography":{"fontSize":"0.9rem","fontWeight":"700"},"color":{"text":"#810a1a"}}} -->
-<p style="color:#810a1a;font-size:0.9rem;font-weight:700">Leiter*in werden ➔</p>
+<p style="color:#810a1a;font-size:0.9rem;font-weight:700"><a href="<?php echo esc_url( dpsg_stamm_page_url( 'kontakt' ) ); ?>" style="color:inherit">Leiter*in werden ➔</a></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:column -->
@@ -175,6 +179,15 @@
 <!-- /wp:post-template -->
 </div>
 <!-- /wp:query -->
+<?php if ( dpsg_stamm_posts_page_url() ) : ?>
+<!-- wp:buttons {"style":{"spacing":{"margin":{"top":"var:preset|spacing|40"}}},"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons" style="margin-top:var(--wp--preset--spacing--40)">
+<!-- wp:button -->
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( dpsg_stamm_posts_page_url() ); ?>">Alle Meldungen</a></div>
+<!-- /wp:button -->
+</div>
+<!-- /wp:buttons -->
+<?php endif; ?>
 </div>
 <!-- /wp:group -->
 
@@ -192,7 +205,7 @@
 <!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
 <div class="wp-block-buttons">
 <!-- wp:button {"style":{"color":{"background":"#810a1a","text":"#ffffff"}}} -->
-<div class="wp-block-button"><a class="wp-block-button__link has-text-color has-background wp-element-button" style="color:#ffffff;background-color:#810a1a">Mitglied werden</a></div>
+<div class="wp-block-button"><a class="wp-block-button__link has-text-color has-background wp-element-button" href="<?php echo esc_url( dpsg_stamm_page_url( 'kontakt' ) ); ?>" style="color:#ffffff;background-color:#810a1a">Mitglied werden</a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->
@@ -213,7 +226,7 @@
 <!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
 <div class="wp-block-buttons">
 <!-- wp:button {"className":"is-style-outline"} -->
-<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button">Kontakt aufnehmen</a></div>
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( dpsg_stamm_page_url( 'kontakt' ) ); ?>">Kontakt aufnehmen</a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->

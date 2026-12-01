@@ -4,6 +4,10 @@
  * Slug: dpsg-stamm/downloads
  * Categories: text, buttons
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"style":{"color":{"background":"#f1f1f1"},"spacing":{"padding":{"top":"var(--wp--preset--spacing--40)","bottom":"var(--wp--preset--spacing--40)","left":"var(--wp--preset--spacing--40)","right":"var(--wp--preset--spacing--40)"}}},"layout":{"type":"constrained"}} -->
 <div class="wp-block-group has-background" style="background-color:#f1f1f1;padding-top:var(--wp--preset--spacing--40);padding-right:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40);padding-left:var(--wp--preset--spacing--40)">
@@ -19,10 +23,10 @@
 <div class="wp-block-button is-style-fill"><a class="wp-block-button__link wp-element-button" href="https://dpsg.de/de/material/mitgliedschaft" target="_blank" rel="noreferrer noopener">Stammesanmeldung (PDF)</a></div>
 <!-- /wp:button -->
 <!-- wp:button {"className":"is-style-outline"} -->
-<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button">Gesundheitsbogen (PDF)</a></div>
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="#">Gesundheitsbogen (PDF)</a></div>
 <!-- /wp:button -->
 <!-- wp:button {"className":"is-style-outline"} -->
-<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button">Packliste Sommerlager (PDF)</a></div>
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="#">Packliste Sommerlager (PDF)</a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->

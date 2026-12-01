@@ -4,6 +4,10 @@
  * Slug: dpsg-stamm/faq
  * Categories: text
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"layout":{"type":"constrained"}} -->
 <div class="wp-block-group">

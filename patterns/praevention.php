@@ -4,6 +4,10 @@
  * Slug: dpsg-stamm/praevention
  * Categories: banner, featured
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <!-- wp:group {"style":{"color":{"text":"#ffffff","background":"#e02030"},"spacing":{"padding":{"top":"var(--wp--preset--spacing--40)","bottom":"var(--wp--preset--spacing--40)","left":"var(--wp--preset--spacing--40)","right":"var(--wp--preset--spacing--40)"}}},"layout":{"type":"constrained"}} -->
 <div class="wp-block-group has-text-color has-background" style="background-color:#e02030;color:#ffffff;padding-top:var(--wp--preset--spacing--40);padding-right:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40);padding-left:var(--wp--preset--spacing--40)">
@@ -16,7 +20,7 @@
 <!-- wp:buttons -->
 <div class="wp-block-buttons">
 <!-- wp:button {"style":{"color":{"background":"#ffffff","text":"#e02030"}}} -->
-<div class="wp-block-button"><a class="wp-block-button__link has-text-color has-background wp-element-button" style="color:#e02030;background-color:#ffffff">Unser Schutzkonzept lesen</a></div>
+<div class="wp-block-button"><a class="wp-block-button__link has-text-color has-background wp-element-button" href="#" style="color:#e02030;background-color:#ffffff">Unser Schutzkonzept lesen</a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->
