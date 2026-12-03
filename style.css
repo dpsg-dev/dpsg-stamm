@@ -5,7 +5,7 @@ Description: Ein datenschutzfreundliches und auf Barrierefreiheit ausgerichtetes
 Author: Eric Schümann
 Author URI: https://schuemann.it
 Template: twentytwentyfour
-Version: 1.1.5
+Version: 1.2.0
 Requires at least: 6.6
 Requires PHP: 7.4
 Text Domain: dpsg-stamm
@@ -73,4 +73,33 @@ body {
 		width: 110px !important;
 		height: auto !important;
 	}
+}
+
+/* -------------------------------------------------------------------------
+   Kontaktformular (Contact Form 7), seit v1.2.0
+   Das vom Einrichtungs-Assistenten angelegte Formular nutzt für den Knopf
+   die Theme-Klasse wp-element-button. Felder in voller Breite und mit
+   sichtbarem Rahmen.
+   ------------------------------------------------------------------------- */
+
+.wpcf7-form input[type="text"],
+.wpcf7-form input[type="email"],
+.wpcf7-form input[type="tel"],
+.wpcf7-form input[type="url"],
+.wpcf7-form textarea {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 40rem;
+	margin-top: 0.3em;
+	padding: 0.6em 0.8em;
+	border: 1px solid #50575e;
+	border-radius: 4px;
+	background: #ffffff;
+	color: inherit;
+	font: inherit;
+}
+
+.wpcf7-form .wpcf7-submit:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
 }

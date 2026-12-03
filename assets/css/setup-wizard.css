@@ -1,0 +1,139 @@
+/* Einrichtungs-Assistent (Design → DPSG-Einrichtung), seit v1.2.0. */
+
+.dpsg-wizard-steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+	margin: 1em 0 1.5em;
+	padding: 0;
+	list-style: none;
+}
+
+.dpsg-wizard-steps li {
+	margin: 0;
+}
+
+.dpsg-wizard-steps a {
+	display: block;
+	padding: 0.45em 0.9em;
+	border: 1px solid #8c8f94;
+	border-radius: 999px;
+	background: #fff;
+	color: #1d2327;
+	text-decoration: none;
+}
+
+.dpsg-wizard-steps a:hover {
+	border-color: #003056;
+	color: #003056;
+}
+
+.dpsg-wizard-steps .is-current a {
+	border-color: #003056;
+	background: #003056;
+	color: #fff;
+	font-weight: 600;
+}
+
+.dpsg-wizard-steps .dpsg-check {
+	color: #00823c;
+	font-weight: 700;
+}
+
+.dpsg-wizard-steps .is-current .dpsg-check {
+	color: #fff;
+}
+
+.dpsg-wizard h3 {
+	margin: 1.5em 0 0.5em;
+}
+
+.dpsg-logo-preview {
+	display: inline-block;
+	padding: 8px;
+	border: 1px solid #dcdcde;
+	background: #fff;
+}
+
+.dpsg-logo-preview img {
+	display: block;
+	width: 240px;
+	max-width: 100%;
+	height: 90px;
+	object-fit: contain;
+}
+
+.dpsg-logo-buttons .button-link {
+	margin-left: 0.75em;
+}
+
+.dpsg-stufen {
+	max-width: 760px;
+}
+
+.dpsg-stufen th label {
+	font-weight: 600;
+}
+
+.dpsg-stufen .dpsg-alter {
+	color: #50575e;
+	font-weight: 400;
+}
+
+.dpsg-stufen td input {
+	width: 100%;
+	max-width: 25em;
+}
+
+.dpsg-plugins {
+	max-width: 1000px;
+}
+
+.dpsg-plugins td {
+	vertical-align: top;
+}
+
+.dpsg-plugins .dpsg-col-check {
+	width: 2.5em;
+}
+
+.dpsg-plugins .dpsg-col-check input {
+	margin: 0.2em 0 0;
+}
+
+.dpsg-plugin-status.is-active {
+	color: #00823c;
+	font-weight: 600;
+}
+
+.dpsg-plugin-status.is-error {
+	color: #b32d2e;
+}
+
+#dpsg-plugin-log:not(:empty) {
+	margin: 0.5em 0 1em;
+	padding: 0.6em 1em;
+	border-left: 4px solid #003056;
+	background: #fff;
+}
+
+.dpsg-wizard-buttons .dpsg-wizard-skip {
+	margin-left: 1em;
+}
+
+.dpsg-fieldset {
+	margin: 0 0 1em;
+}
+
+.dpsg-fieldset legend h3 {
+	margin-bottom: 0.25em;
+}
+
+.dpsg-fieldset .description {
+	margin: -0.5em 0 1em 1.9em;
+}
+
+.dpsg-next-steps {
+	margin-left: 1.5em;
+	list-style: disc;
+}

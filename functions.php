@@ -7,6 +7,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Einrichtungs-Assistent (seit v1.2.0): Angaben, Seiteninhalte, Admin-Seite.
+require_once __DIR__ . '/inc/settings.php';
+require_once __DIR__ . '/inc/setup-content.php';
+require_once __DIR__ . '/inc/setup-wizard.php';
+
 // ---------------------------------------------------------------------------
 // 1. STYLES
 // ---------------------------------------------------------------------------
@@ -201,7 +206,11 @@ add_filter( 'render_block_core/navigation-submenu', 'dpsg_stamm_nav_link_current
  *  - Angelegte Inhalte bekommen das Post-Meta _dpsg_stamm_demo.
  *  - Fehler werden gesammelt und im Backend angezeigt.
  *
- * @return array{created: string[], existing: string[], errors: string[], front_kept: string, front_skipped: bool}
+ * Seit v1.2.0 übernehmen Impressum, Kontakt und Gruppenstunden die Angaben aus
+ * dem Einrichtungs-Assistenten. Vorhandene Seiten werden nur aktualisiert,
+ * solange sie unverändert sind (siehe inc/setup-content.php).
+ *
+ * @return array{created: string[], existing: string[], updated: string[], kept_modified: string[], errors: string[], front_kept: string, front_skipped: bool}
  */
 function dpsg_stamm_setup_default_pages() {
 
@@ -209,24 +218,19 @@ function dpsg_stamm_setup_default_pages() {
 	$result = array(
 		'created'       => array(),
 		'existing'      => array(),
+		'updated'       => array(),
+		'kept_modified' => array(),
 		'errors'        => array(),
 		'front_kept'    => '',
 		'front_skipped' => false,
 	);
 
 	$pages = array(
+		// Inhalt aus den Angaben des Assistenten, siehe dpsg_stamm_page_content().
 		'impressum' => array(
-			'title'  => 'Impressum',
-			'status' => 'draft',
-			'content' =>
-				'<!-- wp:paragraph {"style":{"color":{"background":"#ffcccc"}},"fontSize":"large"} -->'
-				. '<p class="has-background has-large-font-size" style="background-color:#ffcccc">'
-				. '<strong>ACHTUNG: Dies ist ein Platzhalter-Impressum. Bitte tragen Sie hier unverzüglich die korrekten Daten Ihres DPSG Stammes, Diözese oder e.V. ein.</strong>'
-				. '</p><!-- /wp:paragraph -->'
-				. '<!-- wp:paragraph --><p>DPSG Stamm Musterstadt<br>Musterstraße 1<br>12345 Musterstadt</p><!-- /wp:paragraph -->'
-				. '<!-- wp:paragraph --><p><strong>Vertreten durch:</strong><br>Vorstand: Max Mustermann, Maria Musterfrau</p><!-- /wp:paragraph -->'
-				. '<!-- wp:paragraph --><p><strong>Kontakt:</strong><br>Telefon: +49 (0) 123 44 55 66<br>E-Mail: info@example.org</p><!-- /wp:paragraph -->'
-				. '<!-- wp:paragraph --><p><strong>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:</strong><br>Max Mustermann<br>Musterstraße 1<br>12345 Musterstadt</p><!-- /wp:paragraph -->',
+			'title'     => 'Impressum',
+			'status'    => 'draft',
+			'generated' => true,
 		),
 		'datenschutz' => array(
 			'title'  => 'Datenschutzerklärung',
@@ -266,9 +270,9 @@ function dpsg_stamm_setup_default_pages() {
 			'content' => '<!-- wp:paragraph --><p>Die DPSG teilt sich in verschiedene Altersstufen auf.</p><!-- /wp:paragraph -->',
 		),
 		'gruppenstunden' => array(
-			'title'  => 'Gruppenstunden',
-			'status' => 'publish',
-			'content' => '<!-- wp:paragraph --><p>Übersicht aller wöchentlichen Gruppenstunden.</p><!-- /wp:paragraph -->',
+			'title'     => 'Gruppenstunden',
+			'status'    => 'publish',
+			'generated' => true,
 		),
 		// Beitragsseite (Einstellungen → Lesen); der Inhalt bleibt leer, WordPress
 		// zeigt hier die Beitragsliste aus templates/home.html.
@@ -277,10 +281,11 @@ function dpsg_stamm_setup_default_pages() {
 			'status'  => 'publish',
 			'content' => '',
 		),
+		// Kommt zuletzt: Das Kontaktformular verlinkt die Datenschutzerklärung.
 		'kontakt' => array(
-			'title'  => 'Kontakt & Mitmachen',
-			'status' => 'publish',
-			'content' => '<!-- wp:paragraph --><p>Du hast Lust Pfadfinder zu werden? Melde dich bei uns!</p><!-- /wp:paragraph -->',
+			'title'     => 'Kontakt & Mitmachen',
+			'status'    => 'publish',
+			'generated' => true,
 		),
 	);
 
@@ -298,19 +303,24 @@ function dpsg_stamm_setup_default_pages() {
 	}
 
 	foreach ( $pages as $slug => $data ) {
-		$existing = get_page_by_path( $slug, OBJECT, 'page' );
+		$generated = ! empty( $data['generated'] );
+		$existing  = get_page_by_path( $slug, OBJECT, 'page' );
 		if ( $existing ) {
-			$page_ids[ $slug ]    = $existing->ID;
-			$result['existing'][] = 'Seite „' . $existing->post_title . '“';
+			$page_ids[ $slug ] = $existing->ID;
+			// Unveränderte Beispielseiten bekommen die Angaben aus dem Assistenten.
+			if ( ! $generated || ! dpsg_stamm_refresh_page( $existing->ID, $slug, $result ) ) {
+				$result['existing'][] = 'Seite „' . $existing->post_title . '“';
+			}
 			continue;
 		}
 
-		$id = wp_insert_post(
+		$content = $generated ? dpsg_stamm_page_content( $slug, $result ) : $data['content'];
+		$id      = wp_insert_post(
 			array(
 				'post_type'    => 'page',
 				'post_name'    => $slug,
 				'post_title'   => $data['title'],
-				'post_content' => wp_slash( $data['content'] ),
+				'post_content' => wp_slash( $content ),
 				'post_status'  => $data['status'],
 				'post_author'  => $author,
 				'meta_input'   => array( '_dpsg_stamm_demo' => 1 ),
@@ -324,10 +334,17 @@ function dpsg_stamm_setup_default_pages() {
 
 		$page_ids[ $slug ]   = $id;
 		$result['created'][] = 'Seite „' . $data['title'] . '“';
+		if ( $generated ) {
+			dpsg_stamm_store_content_hash( $id, $content );
+		}
 		if ( ! empty( $data['template'] ) ) {
 			update_post_meta( $id, '_wp_page_template', $data['template'] );
 		}
 	}
+
+	// Kontaktformular auch dann anlegen bzw. den Empfänger nachziehen, wenn die
+	// Kontaktseite selbst bearbeitet wurde (sonst ginge Post an die alte Adresse).
+	dpsg_stamm_contact_form( $result );
 
 	// Startseite nur setzen, wenn noch keine veröffentlichte Seite als
 	// Startseite eingestellt ist (z. B. bei einer bestehenden Website).
@@ -528,7 +545,7 @@ function dpsg_stamm_capture_setup_action() {
 		$result = dpsg_stamm_setup_default_pages();
 		set_transient( 'dpsg_stamm_setup_result_' . get_current_user_id(), $result, 10 * MINUTE_IN_SECONDS );
 		delete_option( 'dpsg_stamm_needs_setup' );
-		wp_safe_redirect( admin_url( 'themes.php?page=dpsg-stamm-setup&dpsg_setup_complete=1' ) );
+		wp_safe_redirect( dpsg_stamm_wizard_url( 'fertig', array( 'dpsg_setup_complete' => 1 ) ) );
 		exit;
 	} elseif ( 'skip' === $_GET['dpsg_setup'] ) {
 		delete_option( 'dpsg_stamm_needs_setup' );
@@ -542,17 +559,19 @@ function dpsg_stamm_admin_notice() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	if ( get_option( 'dpsg_stamm_needs_setup' ) ) {
-		$install_url = esc_url( wp_nonce_url( admin_url( '?dpsg_setup=install' ), 'dpsg_setup_action' ) );
-		$skip_url    = esc_url( wp_nonce_url( admin_url( '?dpsg_setup=skip' ),    'dpsg_setup_action' ) );
+	$screen    = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	$on_wizard = $screen && 'appearance_page_dpsg-stamm-setup' === $screen->id;
+	if ( get_option( 'dpsg_stamm_needs_setup' ) && ! $on_wizard ) {
+		$skip_url = wp_nonce_url( admin_url( '?dpsg_setup=skip' ), 'dpsg_setup_action' );
 		?>
 		<div class="notice notice-info" style="border-left-color:#003056;">
 			<p><strong>DPSG Stamm Theme aktiviert! ⚜️</strong></p>
-			<p>Möchtest du, dass das Theme automatisch Seiten, Navigationen und Demo-Beiträge anlegt? Vorhandene Inhalte mit gleichem Namen bleiben unverändert. Die Beispielseiten werden sofort veröffentlicht, Impressum und Datenschutzerklärung als Entwurf angelegt. Später findest du den Assistenten unter Design → DPSG-Einrichtung.</p>
+			<p>Der Einrichtungs-Assistent fragt in wenigen Schritten die wichtigsten Angaben ab: Name und Logo, Kontakt und Impressum, Stufen und Gruppenstunden, Social Media. Auf Wunsch installiert er empfohlene Plugins und legt Beispielseiten und Menüs an. Vorhandene Inhalte bleiben unverändert.</p>
 			<p>
-				<a href="<?php echo $install_url; ?>" class="button button-primary" style="background:#810a1a;border-color:#5e0713;color:white;">Ja, Beispielinhalte &amp; Navigationen generieren</a>
-				<a href="<?php echo $skip_url; ?>" class="button button-secondary">Nein danke, ich starte leer</a>
+				<a href="<?php echo esc_url( dpsg_stamm_wizard_url( 'stamm' ) ); ?>" class="button button-primary" style="background:#810a1a;border-color:#5e0713;color:white;">Einrichtungs-Assistent starten</a>
+				<a href="<?php echo esc_url( $skip_url ); ?>" class="button button-secondary">Nein danke, ich starte leer</a>
 			</p>
+			<p>Später findest du den Assistenten unter Design → DPSG-Einrichtung.</p>
 		</div>
 		<?php
 	}
@@ -562,50 +581,6 @@ function dpsg_stamm_admin_notice() {
 	}
 }
 add_action( 'admin_notices', 'dpsg_stamm_admin_notice' );
-
-/**
- * Menüpunkt Design → DPSG-Einrichtung: Setup-Assistent jederzeit erneut
- * ausführen (ergänzt fehlende Inhalte, ändert vorhandene nicht).
- */
-function dpsg_stamm_setup_menu() {
-	add_theme_page(
-		__( 'DPSG-Einrichtung', 'dpsg-stamm' ),
-		__( 'DPSG-Einrichtung', 'dpsg-stamm' ),
-		'manage_options',
-		'dpsg-stamm-setup',
-		'dpsg_stamm_setup_page'
-	);
-}
-add_action( 'admin_menu', 'dpsg_stamm_setup_menu' );
-
-/**
- * Inhalt der Seite Design → DPSG-Einrichtung.
- */
-function dpsg_stamm_setup_page() {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
-	$done = get_option( 'dpsg_stamm_setup_done' );
-	$url  = wp_nonce_url( admin_url( '?dpsg_setup=install' ), 'dpsg_setup_action' );
-	?>
-	<div class="wrap">
-		<h1><?php esc_html_e( 'DPSG-Einrichtung', 'dpsg-stamm' ); ?></h1>
-		<p><?php esc_html_e( 'Der Assistent legt Beispielseiten, Demo-Beiträge sowie die Menüs für Header und Footer an. Was es schon gibt (gleicher Seitenname bzw. Menütitel), bleibt unverändert – du kannst ihn also gefahrlos erneut ausführen, etwa um eine gelöschte Beispielseite wiederherzustellen.', 'dpsg-stamm' ); ?></p>
-		<p><?php esc_html_e( 'Die Beispielseiten werden sofort veröffentlicht, Impressum und Datenschutzerklärung als Entwurf angelegt.', 'dpsg-stamm' ); ?></p>
-		<p>
-			<?php
-			if ( $done ) {
-				/* translators: %s: Theme-Version. */
-				echo esc_html( sprintf( __( 'Zuletzt erfolgreich ausgeführt mit Version %s.', 'dpsg-stamm' ), $done ) );
-			} else {
-				esc_html_e( 'Der Assistent wurde noch nicht erfolgreich ausgeführt.', 'dpsg-stamm' );
-			}
-			?>
-		</p>
-		<p><a href="<?php echo esc_url( $url ); ?>" class="button button-primary"><?php esc_html_e( 'Beispielinhalte anlegen bzw. ergänzen', 'dpsg-stamm' ); ?></a></p>
-	</div>
-	<?php
-}
 
 /**
  * Ergebnis des Setups anzeigen: angelegte und unveränderte Inhalte, Fehler.
@@ -629,9 +604,15 @@ function dpsg_stamm_setup_result_notice() {
 	}
 
 	echo '<div class="notice notice-success is-dismissible"><p><strong>' . esc_html__( 'Setup abgeschlossen.', 'dpsg-stamm' ) . '</strong> ';
-	echo esc_html__( 'Bitte befülle Impressum und Datenschutzerklärung mit echten Daten und veröffentliche sie, bevor du live gehst.', 'dpsg-stamm' ) . '</p>';
+	echo esc_html__( 'Bitte prüfe Impressum und Datenschutzerklärung und veröffentliche sie, bevor du live gehst.', 'dpsg-stamm' ) . '</p>';
 	if ( ! empty( $result['created'] ) ) {
 		echo '<p>' . esc_html__( 'Neu angelegt:', 'dpsg-stamm' ) . '</p>' . wp_kses_post( $list( $result['created'] ) );
+	}
+	if ( ! empty( $result['updated'] ) ) {
+		echo '<p>' . esc_html__( 'Mit deinen Angaben aktualisiert:', 'dpsg-stamm' ) . '</p>' . wp_kses_post( $list( $result['updated'] ) );
+	}
+	if ( ! empty( $result['kept_modified'] ) ) {
+		echo '<p>' . esc_html__( 'Diese Seiten hast du schon selbst bearbeitet. Der Assistent hat sie nicht verändert; trage deine Angaben dort bei Bedarf selbst ein:', 'dpsg-stamm' ) . '</p>' . wp_kses_post( $list( $result['kept_modified'] ) );
 	}
 	if ( ! empty( $result['existing'] ) ) {
 		echo '<p>' . esc_html__( 'Schon vorhanden und nicht verändert:', 'dpsg-stamm' ) . '</p>' . wp_kses_post( $list( $result['existing'] ) );

@@ -38,6 +38,17 @@ $dpsg_stamm_footer_bg = get_theme_file_uri( 'assets/images/footer_background.jpg
 <!-- /wp:group -->
 
 <?php
+// E-Mail-Adresse aus dem Einrichtungs-Assistenten (Schritt „Kontakt & Impressum“).
+$dpsg_stamm_footer_mail = dpsg_stamm_step_saved( 'kontakt' ) ? dpsg_stamm_setting( 'email' ) : '';
+if ( is_email( $dpsg_stamm_footer_mail ) ) :
+	?>
+<!-- wp:paragraph -->
+<?php // Nur HTML-Entities (dpsg_stamm_encode_email), daher kein erneutes Maskieren. ?>
+<p><a href="mailto:<?php echo dpsg_stamm_encode_email( $dpsg_stamm_footer_mail ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" style="color:inherit"><?php echo dpsg_stamm_encode_email( $dpsg_stamm_footer_mail ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a></p>
+<!-- /wp:paragraph -->
+<?php endif; ?>
+
+<?php
 // Block-Markup aus festen Werten und einer geprüften Menü-ID, daher ohne Escaping ausgegeben.
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 echo dpsg_stamm_navigation_block(

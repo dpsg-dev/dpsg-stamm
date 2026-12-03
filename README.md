@@ -16,7 +16,7 @@ Ein datenschutzfreundliches und auf Barrierefreiheit ausgerichtetes WordPress Bl
 1. [dpsg-stamm-theme.zip herunterladen](https://github.com/dpsg-dev/dpsg-stamm/releases/latest/download/dpsg-stamm-theme.zip)
 2. **Theme-ZIP hochladen**: Gehe zu *Design → Designs → Design hochladen* und lade `dpsg-stamm-theme.zip` hoch.
 3. **Theme aktivieren**: Klicke auf „Aktivieren".
-4. **Setup-Assistent**: Nach der Aktivierung erscheint ein Admin-Hinweis. Wähle, ob Beispielinhalte (Seiten, Demo-Beiträge) automatisch angelegt werden sollen oder ob du mit einem leeren Theme startest.
+4. **Einrichtungs-Assistent**: Nach der Aktivierung erscheint ein Admin-Hinweis. Der Assistent fragt die wichtigsten Angaben ab, installiert auf Wunsch empfohlene Plugins und legt Beispielseiten an (siehe unten). Wer lieber leer startet, wählt „Nein danke“.
 
 > **Ordnername:** Beim Upload über das WordPress-Backend heißt der Theme-Ordner `dpsg-stamm-theme`. Seit Version 1.1.4 landen Updates immer im installierten Ordner, auch wenn das Update-Paket anders benannt ist.
 
@@ -30,7 +30,22 @@ Ein datenschutzfreundliches und auf Barrierefreiheit ausgerichtetes WordPress Bl
 - **DPSG-Farbpalette** – DPSG Blau (`#003056`), DPSG Rot (`#810a1a`) und die weiteren CI-Farben als Theme-Presets
 - **Block Patterns** – vorgefertigte Inhaltsmuster für Startseite, Leitungsteam, Termine, FAQ, Downloads und Schutzkonzept
 - **Fallback-Beitragsbild** – bei fehlendem Featured Image wird automatisch ein Platzhalterbild eingeblendet
-- **Setup-Assistent** – optionale Beispielinhalte bei Aktivierung (mit Nonce-Schutz)
+- **Einrichtungs-Assistent** – Name, Logo, Kontakt, Impressum, Stufen, Gruppenstunden und Social Media in wenigen Schritten; empfohlene Plugins per Klick
+
+## Einrichtungs-Assistent
+
+Unter *Design → DPSG-Einrichtung* führt der Assistent in sechs Schritten durch die Einrichtung. Jeder Schritt lässt sich überspringen, und der Assistent lässt sich jederzeit erneut aufrufen, um Angaben zu ändern.
+
+| Schritt | Was passiert mit den Angaben |
+|---|---|
+| **Stamm** | Name und Untertitel der Website, Logo aus der Mediathek. Diözesanverband, Bezirk und Kirchengemeinde erscheinen auf der Startseite unter „Wir gehören dazu“. |
+| **Kontakt & Impressum** | Füllen den Impressum-Entwurf und die Kontaktseite; die E-Mail-Adresse erscheint im Footer und ist Empfänger des Kontaktformulars. |
+| **Stufen & Gruppenstunden** | Die Startseite zeigt nur die Stufen, die es im Stamm gibt, mit ihrer Gruppenstunde. Die Seite „Gruppenstunden“ listet die Zeiten als Tabelle. |
+| **Social Media** | Nur eingetragene Profile erscheinen als Symbol auf der Startseite. |
+| **Plugins** | Installiert und aktiviert die Plugins aus dem Wiki: Contact Form 7, Scout Reimbursement Pro (braucht Contact Form 7) und FooGallery. Der Assistent prüft vorher, ob PHP- und WordPress-Version passen. |
+| **Abschluss** | Datenschutz-Einstellungen (Gravatar, Pingbacks, Kommentare) und Beispielinhalte. Ist Contact Form 7 aktiv, legt er ein Kontaktformular mit Bestätigung der Datenschutzerklärung an. |
+
+Startseite, Footer und Gruppenstunden lesen die Angaben bei jedem Aufruf. Wer Startseite oder Gruppenstunden-Seite im Editor bearbeitet und speichert, macht daraus feste Blöcke; diese Seiten folgen den Angaben danach nicht mehr. Impressum und Kontaktseite füllt der Assistent nur, solange sie noch genau so sind, wie das Theme sie angelegt hat. Was du selbst bearbeitet hast, ändert er nicht; das Ergebnis nennt diese Seiten. Ohne Angaben im Assistenten zeigt das Theme die Beispielinhalte wie bisher.
 
 ## Logo einrichten
 
@@ -76,7 +91,7 @@ Im Footer sind Impressum und Datenschutz auch auf dem Smartphone direkt sichtbar
 
 ## Inhalte anpassen
 
-Der Setup-Assistent legt Impressum und Datenschutzerklärung als **Entwürfe** an. Sie müssen mit den echten Stammes-Daten befüllt und veröffentlicht werden; bis dahin blendet WordPress die Links im Footer aus. Alle anderen Beispielseiten und die Demo-Beiträge werden **sofort veröffentlicht** – Texte, Termine und Kontaktdaten darin sind Platzhalter und sollten vor dem Livegang ersetzt werden. Vorhandene Seiten, Beiträge und Menüs mit gleichem Namen lässt der Assistent unverändert. Unter *Design → DPSG-Einrichtung* lässt er sich jederzeit erneut ausführen, etwa um eine gelöschte Beispielseite wiederherzustellen. Das Impressum und die Datenschutzerklärung sind **rechtlich verpflichtend** – bitte mit dem Vorstand oder dem Datenschutzbeauftragten des e.V. abstimmen.
+Der Setup-Assistent legt Impressum und Datenschutzerklärung als **Entwürfe** an. Sie müssen geprüft bzw. mit den echten Stammes-Daten befüllt und veröffentlicht werden. Für jedes Plugin (z. B. Kontaktformular, Galerie) ist ein Abschnitt in der Datenschutzerklärung nötig; bis dahin blendet WordPress die Links im Footer aus. Alle anderen Beispielseiten und die Demo-Beiträge werden **sofort veröffentlicht** – Texte, Termine und Kontaktdaten darin sind Platzhalter und sollten vor dem Livegang ersetzt werden. Vorhandene Seiten, Beiträge und Menüs mit gleichem Namen lässt der Assistent unverändert. Unter *Design → DPSG-Einrichtung* lässt er sich jederzeit erneut ausführen, etwa um eine gelöschte Beispielseite wiederherzustellen. Das Impressum und die Datenschutzerklärung sind **rechtlich verpflichtend** – bitte mit dem Vorstand oder dem Datenschutzbeauftragten des e.V. abstimmen.
 
 ## Lizenz
 
