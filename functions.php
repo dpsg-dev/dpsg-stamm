@@ -539,7 +539,7 @@ function dpsg_stamm_capture_setup_action() {
 		return;
 	}
 	if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['_wpnonce'] ) ), 'dpsg_setup_action' ) ) {
-		wp_die( esc_html__( 'Sicherheitsprüfung fehlgeschlagen. Bitte lade die Seite neu und versuche es erneut.', 'dpsg-stamm' ) );
+		wp_die( esc_html__( 'Sicherheitsprüfung fehlgeschlagen. Bitte lade die Seite neu und versuche es erneut.', 'dpsg-stamm' ), '', array( 'response' => 403 ) );
 	}
 	if ( 'install' === $_GET['dpsg_setup'] ) {
 		$result = dpsg_stamm_setup_default_pages();
@@ -850,8 +850,7 @@ add_filter( 'render_block_core/image', 'dpsg_stamm_logo_home_link', 10, 2 );
  */
 function dpsg_stamm_favicon_fallback() {
 	if ( ! has_site_icon() ) {
-		$favicon_url = esc_url( get_stylesheet_directory_uri() . '/assets/images/favicon.png' );
-		echo '<link rel="icon" type="image/png" href="' . $favicon_url . '">' . "\n";
+		echo '<link rel="icon" type="image/png" href="' . esc_url( get_stylesheet_directory_uri() . '/assets/images/favicon.png' ) . '">' . "\n";
 	}
 }
 add_action( 'wp_head', 'dpsg_stamm_favicon_fallback' );

@@ -67,6 +67,16 @@ class DPSG_Stamm_Update_Checker {
 	const CACHE_TTL_NEGATIVE = 30 * MINUTE_IN_SECONDS;
 
 	/**
+	 * Gültige Versionsnummern im Release-Tag, z. B. 1.2.1 oder 1.3.0-beta1.
+	 *
+	 * Seit v1.2.1: WordPress gibt die Versionsnummer eines Updates in den
+	 * Update-Hinweisen ohne Maskierung aus. Ein Release-Tag mit HTML hätte
+	 * sonst im Backend jeder Website Skript ausgeführt, schon beim Öffnen von
+	 * Dashboard → Aktualisierungen.
+	 */
+	const VERSION_PATTERN = '/^\d+(\.\d+){1,3}(-[0-9A-Za-z.]+)?$/';
+
+	/**
 	 * WordPress-Theme-Slug (= Ordnername des Themes, i.d.R. "dpsg-stamm-theme").
 	 * Wird aus dem tatsächlichen Ordner ermittelt, damit der Checker auch
 	 * funktioniert, wenn das Theme in einem anders benannten Ordner liegt.
@@ -342,20 +352,41 @@ class DPSG_Stamm_Update_Checker {
 	/**
 	 * Nur Download-Adressen aus dem eigenen GitHub-Repository zulassen.
 	 *
+	 * Seit v1.2.1 werden Host und Pfad einzeln geprüft. Pfade mit „..“,
+	 * kodierten Punkten oder Schrägstrichen, Zugangsdaten oder Ports sind
+	 * ausgeschlossen, damit kein Umweg auf ein anderes Repository führt.
+	 *
 	 * @param  string $url  Download-URL aus der GitHub-API.
 	 * @return bool
 	 */
-	private static function is_allowed_package_url( $url ) {
-		$allowed = array(
-			'https://github.com/' . self::REPO . '/releases/download/',
-			'https://api.github.com/repos/' . self::REPO . '/zipball/',
-		);
-		foreach ( $allowed as $prefix ) {
-			if ( 0 === strpos( $url, $prefix ) ) {
-				return true;
-			}
+	public static function is_allowed_package_url( $url ) {
+		$parts = wp_parse_url( (string) $url );
+		if (
+			! is_array( $parts )
+			|| ! isset( $parts['scheme'], $parts['host'], $parts['path'] )
+			|| 'https' !== $parts['scheme']
+			|| isset( $parts['user'] ) || isset( $parts['pass'] ) || isset( $parts['port'] ) || isset( $parts['fragment'] )
+		) {
+			return false;
 		}
-		return false;
+		if ( preg_match( '#/\.{1,2}(/|$)|%2e|%2f|%5c|\\\\#i', $parts['path'] ) ) {
+			return false;
+		}
+		$allowed = array(
+			'github.com'     => '/' . self::REPO . '/releases/download/',
+			'api.github.com' => '/repos/' . self::REPO . '/zipball/',
+		);
+		return isset( $allowed[ $parts['host'] ] ) && 0 === strpos( $parts['path'], $allowed[ $parts['host'] ] );
+	}
+
+	/**
+	 * Ist das eine gültige Versionsnummer (siehe VERSION_PATTERN)?
+	 *
+	 * @param  mixed $version  Versionsnummer ohne „v“.
+	 * @return bool
+	 */
+	public static function is_valid_version( $version ) {
+		return is_string( $version ) && 1 === preg_match( self::VERSION_PATTERN, $version );
 	}
 
 	/**
@@ -379,8 +410,9 @@ class DPSG_Stamm_Update_Checker {
 			return null;
 		}
 
-		// Positiver Cache vorhanden → direkt zurückgeben.
-		if ( is_array( $cached ) && ! empty( $cached['version'] ) ) {
+		// Positiver Cache vorhanden → direkt zurückgeben (nur mit gültiger
+		// Versionsnummer, auch für Einträge aus älteren Versionen des Checkers).
+		if ( is_array( $cached ) && ! empty( $cached['version'] ) && self::is_valid_version( $cached['version'] ) ) {
 			return $cached;
 		}
 
@@ -404,7 +436,8 @@ class DPSG_Stamm_Update_Checker {
 
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 
-		if ( empty( $data['tag_name'] ) ) {
+		$version = isset( $data['tag_name'] ) && is_string( $data['tag_name'] ) ? ltrim( $data['tag_name'], 'vV' ) : '';
+		if ( ! self::is_valid_version( $version ) ) {
 			set_transient( self::TRANSIENT, array( '_negative' => true ), self::CACHE_TTL_NEGATIVE );
 			return null;
 		}
@@ -431,11 +464,17 @@ class DPSG_Stamm_Update_Checker {
 			}
 		}
 
+		// Link „Details ansehen“ nur auf die Release-Seiten des Repositorys.
+		$html_url = isset( $data['html_url'] ) && is_string( $data['html_url'] ) ? $data['html_url'] : '';
+		if ( 0 !== strpos( $html_url, 'https://github.com/' . self::REPO . '/releases/' ) ) {
+			$html_url = self::UPDATE_URI;
+		}
+
 		$release = array(
-			'version'  => ltrim( $data['tag_name'], 'vV' ),
-			'html_url' => isset( $data['html_url'] ) ? $data['html_url'] : self::UPDATE_URI,
+			'version'  => $version,
+			'html_url' => $html_url,
 			'zip_url'  => $zip_url,
-			'notes'    => isset( $data['body'] ) ? $data['body'] : '',
+			'notes'    => isset( $data['body'] ) && is_string( $data['body'] ) ? $data['body'] : '',
 		);
 
 		set_transient( self::TRANSIENT, $release, self::CACHE_TTL );
